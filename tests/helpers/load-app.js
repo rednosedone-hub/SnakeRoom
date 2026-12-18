@@ -21,7 +21,8 @@ function createAppContext() {
 
     vm.createContext(context);
 
-    ["geneCatalog.js", "genes.js", "morphCalculator.js"].forEach(file => {
+    ["geneCatalog.js", "alleleCatalog.js", "geneCombinations.js", "geneAliases.js",
+        "genes.js", "morphCalculator.js"].forEach(file => {
         const source = fs.readFileSync(path.join(projectRoot, file), "utf8");
         vm.runInContext(source, context, { filename: file });
     });

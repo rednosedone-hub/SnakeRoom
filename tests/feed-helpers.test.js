@@ -19,6 +19,25 @@ vm.runInContext(
 
 const feeding = context.window;
 
+test("feeder suggestions use the shared weight thresholds", () => {
+    const suggest = feeding.getSuggestedFeederSize;
+    for (const [weight, expected] of [
+        [200, "Rat Fuzzy"], [201, "Rat Pup"], [350, "Rat Pup"],
+        [351, "Weaned Rat"], [500, "Weaned Rat"], [501, "Small Rat"]
+    ]) {
+        for (const sex of ["Female", "Male", "Unknown"]) {
+            assert.equal(suggest(weight, sex), expected);
+        }
+    }
+    assert.equal(suggest(1000, "Female"), "Small Rat");
+    assert.equal(suggest(1001, "Female"), "Medium Rat");
+    assert.equal(suggest(1001, "Male"), "Small Rat");
+    assert.equal(suggest(1001, "Unknown"), "Small Rat");
+    for (const weight of ["", 0, -1, "invalid", Infinity]) {
+        assert.equal(suggest(weight, "Female"), "");
+    }
+});
+
 // The helpers schedule from the real today, so the fixtures are relative to it.
 function dateOffset(days) {
     const date = new Date();

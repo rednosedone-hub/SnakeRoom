@@ -103,41 +103,6 @@ function goToSnakeForm(index) {
     window.location.href = `snake-form.html?index=${index}`;
 }
 
-const feederRules = {
-    Female: [
-        { maxWeight: 200, feederSize: "Rat Fuzzy" },
-        { maxWeight: 350, feederSize: "Rat Pup" },
-        { maxWeight: 500, feederSize: "Weaned Rat" },
-        { maxWeight: 1000, feederSize: "Small Rat" },
-        { maxWeight: Infinity, feederSize: "Medium Rat" }
-    ],
-    Male: [
-        { maxWeight: 200, feederSize: "Rat Fuzzy" },
-        { maxWeight: 350, feederSize: "Rat Pup" },
-        { maxWeight: 500, feederSize: "Weaned Rat" },
-        { maxWeight: Infinity, feederSize: "Small Rat" }
-    ],
-    Unknown: [
-        { maxWeight: 200, feederSize: "Rat Fuzzy" },
-        { maxWeight: 350, feederSize: "Rat Pup" },
-        { maxWeight: 500, feederSize: "Weaned Rat" },
-        { maxWeight: Infinity, feederSize: "Small Rat" }
-    ]
-};
-
-function getSuggestedFeederSize(weight, sex) {
-    const numericWeight = Number(weight);
-
-    if (!numericWeight || numericWeight <= 0) {
-        return "";
-    }
-
-    const rules = feederRules[sex] || feederRules.Unknown;
-    const matchedRule = rules.find(rule => numericWeight <= rule.maxWeight);
-
-    return matchedRule ? matchedRule.feederSize : "";
-}
-
 function updateFeederSuggestion() {
     const suggestionText = document.getElementById("feederSuggestionText");
     const weight = document.getElementById("weightInput").value;
@@ -899,7 +864,7 @@ function updateSelectedFeederSizes() {
     });
 
     saveSnakes();
-    renderSnakes();
+    clearSelectedSnakes();
     alert(`${updatedCount} feeder sizes updated.`);
 }
 

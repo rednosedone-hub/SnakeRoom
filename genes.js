@@ -707,6 +707,58 @@ function stripNonGenes(genes) {
     return (genes || []).filter(gene => gene && !isNonGeneName(gene.name));
 }
 
+// Each catalog complex represents one diploid locus. A record can contain
+// two copies of one allele or one copy each of two different alleles.
+function validateAllelicGenes(records) {
+    const errors = [];
+    const warnings = [];
+    const groups = new Map();
+    const seen = new Set();
+
+    stripNonGenes(Array.isArray(records) ? records : []).forEach(record => {
+        const gene = findGene(record.name);
+        const name = gene ? gene.name : String(record.name || "").trim();
+        const key = normalizeGeneLookup(name);
+        const copies = record.copies == null ? 1 : Number(record.copies);
+        if (!key || !Number.isInteger(copies) || copies < 1 || copies > 2) {
+            errors.push(`Invalid gene entry or copy count: ${name || "unnamed gene"}.`);
+            return;
+        }
+        if (getPossibleHetOdds(record) !== null && copies !== 1) {
+            errors.push(`${name} has possible-het odds and must have one copy.`);
+            return;
+        }
+        if (seen.has(key)) {
+            errors.push(`${name} appears more than once. Combine its copies into one entry.`);
+            return;
+        }
+        seen.add(key);
+        if (!gene) {
+            warnings.push(`${name} is not in the catalog. Its allelic group cannot be checked.`);
+            return;
+        }
+        const group = String(gene.allelicGroup || gene.complex || "").trim();
+        if (!group) return;
+        const groupKey = group.toLowerCase();
+        const entry = groups.get(groupKey) || { group, confirmed: 0, possible: 0, names: [] };
+        const possible = getPossibleHetOdds(record) !== null;
+        if (possible) entry.possible += copies;
+        else entry.confirmed += copies;
+        entry.names.push(name);
+        groups.set(groupKey, entry);
+    });
+
+    groups.forEach(entry => {
+        const detail = `${entry.group} (${entry.names.join(", ")})`;
+        if (entry.confirmed > 2) {
+            errors.push(`${detail} has ${entry.confirmed} confirmed copies. A locus allows at most 2.`);
+        } else if (entry.confirmed + entry.possible > 2) {
+            warnings.push(`${detail} could exceed 2 copies. Review the possible hets before relying on this genotype.`);
+        }
+    });
+    return { errors, warnings };
+}
+
 function getPossibleHetOdds(geneRecord) {
     const odds = Number(geneRecord && geneRecord.hetOdds);
 
@@ -791,10 +843,13 @@ function describeGene(geneRecord) {
 
 window.GeneTools = {
     catalog: geneCatalog,
+    alleleCatalog: window.SnakeGeneCatalog.alleleCatalog,
+    combinationEvidence: window.SnakeGeneCatalog.combinationEvidence,
     comboNames: sharedComboNames,
     lethalCombos: sharedLethalCombos,
     severeWobbleCombos: sharedSevereWobbleCombos,
     findGene: findGene,
+    validateAllelicGenes: validateAllelicGenes,
     searchGenes: searchGenes,
     parseGeneInput: parseGeneInput,
     normalizeGeneLookup: normalizeGeneLookup,

@@ -62,7 +62,7 @@ node site-tools/build-available.js snake-room-collection-YYYY-MM-DD.csv --out so
 
 That writes one object per animal: morph, genes, sex, hatch date, weight, price, status, notes, feeding, photo path and **your contact details for that listing**. An animal with no contact email is skipped rather than published, so nobody's enquiry lands in the wrong inbox. The live publisher builds exactly the same object in the browser, so both routes produce identical pages.
 
-Different morphs need no code changes. The gene chips, the `?gene=` filter, the search and the "closest available" suggestions all read whatever genes your animals carry. Only a gene the calculator has never heard of needs adding — one line in `js/gene-catalog.js` (the app shares that catalog).
+Different morphs need no code changes. The gene chips, the `?gene=` filter, the search and the "closest available" suggestions all read whatever genes your animals carry. Only a gene the calculator has never heard of needs adding — an entry in `geneCatalog.js`, followed by `node site-tools/sync-gene-catalog.js` to update the storefront.
 
 ## 3. Photos — `assets/photos/`
 

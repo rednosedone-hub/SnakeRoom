@@ -14,28 +14,6 @@ const requestedUid = new URLSearchParams(window.location.search).get("uid") || n
 const returnToScanAfterSave = new URLSearchParams(window.location.search).get("from") === "scan";
 const requestedUidMissing = requestedUid !== null && editingIndex === null;
 
-const feederRules = {
-    Female: [
-        { maxWeight: 200, feederSize: "Rat Fuzzy" },
-        { maxWeight: 350, feederSize: "Rat Pup" },
-        { maxWeight: 500, feederSize: "Weaned Rat" },
-        { maxWeight: 1000, feederSize: "Small Rat" },
-        { maxWeight: Infinity, feederSize: "Medium Rat" }
-    ],
-    Male: [
-        { maxWeight: 200, feederSize: "Rat Fuzzy" },
-        { maxWeight: 350, feederSize: "Rat Pup" },
-        { maxWeight: 500, feederSize: "Weaned Rat" },
-        { maxWeight: Infinity, feederSize: "Small Rat" }
-    ],
-    Unknown: [
-        { maxWeight: 200, feederSize: "Rat Fuzzy" },
-        { maxWeight: 350, feederSize: "Rat Pup" },
-        { maxWeight: 500, feederSize: "Weaned Rat" },
-        { maxWeight: Infinity, feederSize: "Small Rat" }
-    ]
-};
-
 function loadSnakes() {
     return window.SnakeData.loadSnakesWithIds([]);
 }
@@ -63,19 +41,6 @@ function getEditingIndex() {
     }
 
     return null;
-}
-
-function getSuggestedFeederSize(weight, sex) {
-    const numericWeight = Number(weight);
-
-    if (!numericWeight || numericWeight <= 0) {
-        return "";
-    }
-
-    const rules = feederRules[sex] || feederRules.Unknown;
-    const matchedRule = rules.find(rule => numericWeight <= rule.maxWeight);
-
-    return matchedRule ? matchedRule.feederSize : "";
 }
 
 function updateFeederSuggestion() {
@@ -523,6 +488,13 @@ function proveGene(index) {
 
 function renderGeneList() {
     const geneList = document.getElementById("geneList");
+    const validation = window.GeneTools.validateAllelicGenes(currentGenes);
+    const notice = document.getElementById("allelicValidation");
+    if (notice) {
+        notice.textContent = [...validation.errors, ...validation.warnings].join(" ");
+        notice.hidden = !notice.textContent;
+        notice.style.color = validation.errors.length ? "var(--danger-color, #b42318)" : "";
+    }
 
     if (currentGenes.length === 0) {
         geneList.innerHTML = `
@@ -3833,6 +3805,12 @@ async function saveSnakeFromPage() {
     if (name === "" || collectionId === "") {
         expandSectionContaining(document.getElementById("nameInput"));
         alert("Please enter at least a name and ID.");
+        return;
+    }
+
+    const allelicValidation = window.GeneTools.validateAllelicGenes(currentGenes);
+    if (allelicValidation.errors.length) {
+        alert(allelicValidation.errors.join("\n"));
         return;
     }
 

@@ -40,7 +40,7 @@ function dataset() {
             { id: "dam", name: "Nova", sex: "Female", purchasePrice: "300", purchaseDate: "2026-02-01", purchasedFrom: "Breeder" },
             { id: "sire", name: "Atlas", sex: "Male" },
             { id: "old", name: "Older snake", status: "Sold", salePrice: "200", saleDate: "2026-03-01" },
-            hatchling({ id: "h1", name: "Keeper", morph: "Pastel", status: "Holdback" }),
+            hatchling({ id: "h1", name: "Keeper", genes: [{ name: "Pastel", copies: 1 }], status: "Holdback" }),
             hatchling({ id: "h2", name: "Buyer Bought", status: "Sold", salePrice: "450", saleDate: "2026-10-01" }),
             // An asking price on an Available animal is not a sale.
             hatchling({ id: "h3", name: "Listed", status: "Available", salePrice: "500" }),

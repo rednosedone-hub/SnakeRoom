@@ -1,5 +1,30 @@
 // Shared by the feeding session and the snake form so both offer the same
 // reasons. Only Ovulation changes the schedule (it is a feeding hold).
+// Shared by the collection, snake form and feeding session. Weights are grams.
+const FEEDER_SIZE_RULES = {
+    Female: [
+        { maxWeight: 200, feederSize: "Rat Fuzzy" },
+        { maxWeight: 350, feederSize: "Rat Pup" },
+        { maxWeight: 500, feederSize: "Weaned Rat" },
+        { maxWeight: 1000, feederSize: "Small Rat" },
+        { maxWeight: Infinity, feederSize: "Medium Rat" }
+    ],
+    Male: [
+        { maxWeight: 200, feederSize: "Rat Fuzzy" },
+        { maxWeight: 350, feederSize: "Rat Pup" },
+        { maxWeight: 500, feederSize: "Weaned Rat" },
+        { maxWeight: Infinity, feederSize: "Small Rat" }
+    ]
+};
+
+function getSuggestedFeederSize(weight, sex) {
+    const numericWeight = Number(weight);
+    if (!Number.isFinite(numericWeight) || numericWeight <= 0) return "";
+
+    const rules = sex === "Female" ? FEEDER_SIZE_RULES.Female : FEEDER_SIZE_RULES.Male;
+    return rules.find(rule => numericWeight <= rule.maxWeight)?.feederSize || "";
+}
+
 const FEEDING_REFUSAL_REASONS = [
     "Ovulation",
     "In shed",
@@ -268,6 +293,7 @@ function getTodayText() {
 }
 
 window.FEEDING_REFUSAL_REASONS = FEEDING_REFUSAL_REASONS;
+window.getSuggestedFeederSize = getSuggestedFeederSize;
 window.FEEDING_LEAD_DAYS = FEEDING_LEAD_DAYS;
 window.getDaysSince = getDaysSince;
 window.getFeedingInterval = getFeedingInterval;
