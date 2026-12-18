@@ -2,6 +2,7 @@ const snakes = window.SnakeData.loadSnakesWithIds([]);
 const selectedSnakeIndexes = new Set();
 const pendingFeedingResults = new Map();
 const pendingFeedingReasons = new Map();
+const feedingSheetView = window.FeedingSheet.createView();
 
 // Reasons a snake refuses food, shared with the snake form. Ovulation is the
 // one that changes the schedule: she comes off the due list until the hold ends.
@@ -256,6 +257,11 @@ function markSelectedFed() {
                 feederSize: snakes[index].feederSize || "",
                 result
             };
+            const preyWeight = feedingSheetView.getWeight(index);
+            if (preyWeight !== null) {
+                entry.preyWeightGrams = preyWeight;
+                feedingSheetView.clearWeight(index);
+            }
 
             // Cost the meal now, at today's price.
             if (typeof window !== "undefined" && window.SnakeFinance) {
@@ -620,7 +626,9 @@ function logFedFromSnooze(index) {
 }
 
 function refreshFeedingViews() {
-    renderFeedingTable(getSnakesDueToFeed(snakes));
+    const due = getSnakesDueToFeed(snakes);
+    renderFeedingTable(due);
+    feedingSheetView.render(due);
     renderFeedingHolds();
     renderFeedingSnoozes();
 }
@@ -638,6 +646,4 @@ window.snoozeSelectedSnakes = snoozeSelectedSnakes;
 window.unsnoozeSnake = unsnoozeSnake;
 window.logFedFromSnooze = logFedFromSnooze;
 
-renderFeedingTable(getSnakesDueToFeed(snakes));
-renderFeedingHolds();
-renderFeedingSnoozes();
+refreshFeedingViews();

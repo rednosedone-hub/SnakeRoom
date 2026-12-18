@@ -3186,7 +3186,9 @@ function renderFeedingHistory(snake) {
         const feederSize = entry.feederSize || entry.feeder || "";
         const result = entry.result || "";
         const reason = entry.reason || "";
-        const details = [feederSize, result, reason].filter(Boolean).join(" - ");
+        const preyWeight = Number(entry.preyWeightGrams);
+        const weightText = Number.isFinite(preyWeight) && preyWeight > 0 ? preyWeight + " g prey" : "";
+        const details = [feederSize, weightText, result, reason].filter(Boolean).join(" - ");
 
         return `
             <div class="feeding-list-item">

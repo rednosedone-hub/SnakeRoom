@@ -1,0 +1,102 @@
+.feeding-day-sheet summary {
+    cursor: pointer;
+    color: var(--gold-color);
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.feeding-sheet-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.feeding-sheet-rows {
+    display: grid;
+    gap: 8px;
+}
+
+.feeding-sheet-row {
+    display: grid;
+    grid-template-columns: minmax(55px, 90px) minmax(0, 1fr) minmax(95px, 140px);
+    gap: 12px;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid var(--goldenrod-color);
+    border-radius: 8px;
+}
+
+.feeding-sheet-bin, .feeding-sheet-name {
+    overflow-wrap: anywhere;
+}
+
+.feeding-sheet-weight {
+    display: grid;
+    gap: 4px;
+    font-size: 0.85rem;
+}
+
+.feeding-sheet-weight input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+}
+
+#feedingDayPrintSheet {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .feeding-sheet-row {
+        grid-template-columns: minmax(42px, 0.7fr) minmax(0, 1.4fr) minmax(75px, 1fr);
+        gap: 6px;
+        padding: 7px;
+    }
+}
+
+@media print {
+    body.printing-feeding-day {
+        margin: 0;
+        background: white;
+        color: black;
+    }
+
+    body.printing-feeding-day > *:not(#feedingDayPrintSheet) {
+        display: none !important;
+    }
+
+    body.printing-feeding-day #feedingDayPrintSheet {
+        display: block !important;
+        color: black;
+        background: white;
+        font: 12pt Arial, sans-serif;
+    }
+
+    #feedingDayPrintSheet h1 {
+        font: bold 20pt Arial, sans-serif;
+        margin: 0 0 8pt;
+    }
+
+    #feedingDayPrintSheet table {
+        width: 100%;
+        border-collapse: collapse;
+        color: black;
+    }
+
+    #feedingDayPrintSheet th, #feedingDayPrintSheet td {
+        padding: 8pt 6pt;
+        border: 1px solid #777;
+        text-align: left;
+    }
+
+    #feedingDayPrintSheet thead {
+        display: table-header-group;
+    }
+
+    #feedingDayPrintSheet tr {
+        break-inside: avoid;
+    }
+}

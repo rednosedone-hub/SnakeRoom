@@ -8,6 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Snake Room</title>
     <link rel="stylesheet" href="style.css?v=105">
+    <link rel="stylesheet" href="feeding-sheet.css?v=1">
 </head>
 
 <body>
@@ -73,6 +74,22 @@
 
         <div class="import-report" id="feedingReport" role="status"></div>
 
+        <details class="form-section feeding-day-sheet">
+            <summary>Feeding-day sheet</summary>
+            <p class="empty-message">Due snakes appear here. Enter actual prey weights for the feeding log, or print the targets and blank spaces for handwritten weights.</p>
+            <div class="feeding-sheet-controls">
+                <label class="form-field">
+                    <span>Sort by</span>
+                    <select id="feedingSheetSort">
+                        <option value="bin">Bin number</option>
+                        <option value="name">Name</option>
+                    </select>
+                </label>
+                <button type="button" class="main-button" id="printFeedingSheet">Print feeding record</button>
+            </div>
+            <div class="feeding-sheet-rows" id="feedingSheetRows"></div>
+        </details>
+
         <h3>Snakes Due to Feed</h3>
         <div class="snake-table-wrapper" id="snakeTableWrapper"></div>
 
@@ -108,9 +125,10 @@
     <script src="wake-lock.js?v=4"></script>
     <script src="feed-helpers.js?v=6"></script>
     <script src="feeding-rules.js?v=2"></script>
+    <script src="feeding-sheet.js?v=2"></script>
     <script src="feeder-inventory.js?v=10"></script>
     <script src="finance-helpers.js?v=9"></script>
-    <script src="feeding-session.js?v=15"></script>
+    <script src="feeding-session.js?v=16"></script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }</script>
     <script src="nav-scroll.js?v=1"></script>
 </body>
