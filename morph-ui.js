@@ -463,12 +463,17 @@
             return;
         }
 
+        const keysForOutcome = outcome => [...new Set([
+            window.MorphGallery.morphKeyFromOutcome(outcome),
+            window.MorphGallery.morphKeyFromVisibleGenes(outcome.geneDetails)
+        ])];
+
         const cells = elements.results.querySelectorAll(".morph-name-cell");
         let examples;
 
         try {
             examples = await window.MorphGallery.fetchExamples(
-                outcomes.map(outcome => window.MorphGallery.morphKeyFromOutcome(outcome))
+                outcomes.flatMap(keysForOutcome)
             );
         } catch (error) {
             return;
@@ -482,18 +487,19 @@
         cells.forEach(cell => {
             const outcome = outcomes[Number(cell.dataset.outcomeIndex)];
             const photos = outcome
-                ? examples.get(window.MorphGallery.morphKeyFromOutcome(outcome)) || []
+                ? keysForOutcome(outcome)
+                    .flatMap(key => examples.get(key) || [])
+                    .filter((photo, index, all) => all.findIndex(item => item.photoUrl === photo.photoUrl) === index)
                 : [];
 
             if (!outcome || photos.length === 0) {
                 return;
             }
 
-            // The genotype key is exact (a name can be shared), and
-            // "from=calculator" is what makes closing the photos come back
-            // here with this pairing still selected.
+            // Pass the visible key so the gallery opens the appearance-based
+            // group, including photos filed without the offspring's hidden hets.
             const galleryUrl = `morphGallery.html?q=${encodeURIComponent(outcome.morphName)}`
-                + `&key=${encodeURIComponent(window.MorphGallery.morphKeyFromOutcome(outcome))}`
+                + `&key=${encodeURIComponent(window.MorphGallery.morphKeyFromVisibleGenes(outcome.geneDetails))}`
                 + "&open=1&from=calculator";
 
             cell.innerHTML = `

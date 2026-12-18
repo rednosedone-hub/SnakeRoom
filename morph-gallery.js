@@ -80,6 +80,22 @@
         return morphKeyFromGenes(outcome && outcome.geneDetails);
     }
 
+    // Photos describe visible appearance, so an offspring's recessive carrier
+    // genes should not prevent it from finding examples of its visual morph.
+    function morphKeyFromVisibleGenes(genes) {
+        const visibleGenes = stripGenes(genes).filter(gene => {
+            const catalogGene = window.GeneTools && window.GeneTools.findGene
+                ? window.GeneTools.findGene(gene.name)
+                : null;
+            const type = catalogGene ? catalogGene.type : gene.type;
+            const copies = Number(gene.copies) || 1;
+
+            return type !== "recessive" || copies >= 2;
+        });
+
+        return morphKeyFromGenes(visibleGenes);
+    }
+
     // The calculator owns the naming (including combo names like "Batman"), so
     // the gallery asks it rather than keeping a second opinion. Pages without
     // the calculator fall back to the plain gene labels.
@@ -960,6 +976,7 @@
         morphKeyFromGenes,
         morphKeyFromSnake,
         morphKeyFromOutcome,
+        morphKeyFromVisibleGenes,
         describeGenotype,
         searchTerms,
         matchesSearch,

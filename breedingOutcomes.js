@@ -1014,15 +1014,18 @@ async function previewHatchlingMorph(clutchToken, index) {
         return;
     }
 
-    const key = window.MorphGallery.morphKeyFromGenes(row.genes);
+    const keys = [...new Set([
+        window.MorphGallery.morphKeyFromGenes(row.genes),
+        window.MorphGallery.morphKeyFromVisibleGenes(row.genes)
+    ])];
 
     try {
-        const examples = await window.MorphGallery.fetchExamples([key]);
-        const photo = (examples.get(key) || [])[0];
+        const examples = await window.MorphGallery.fetchExamples(keys);
+        const photo = keys.flatMap(key => examples.get(key) || [])[0];
 
         if (photo && target.isConnected) {
             target.innerHTML += `
-                <a href="morphGallery.html?q=${encodeURIComponent(outcome.morphName)}" class="hatchling-morph-photo-link">
+                <a href="morphGallery.html?q=${encodeURIComponent(outcome.morphName)}&key=${encodeURIComponent(window.MorphGallery.morphKeyFromVisibleGenes(row.genes))}&open=1" class="hatchling-morph-photo-link">
                     <img class="hatchling-morph-photo" src="${escapeHtml(photo.photoUrl)}"
                         alt="${escapeHtml(outcome.morphName)}" loading="lazy">
                 </a>
