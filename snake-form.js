@@ -1560,7 +1560,7 @@ function fillFormForEdit() {
 
     document.getElementById("formPageTitle").textContent = `Edit ${snake.name}`;
     document.getElementById("nameInput").value = snake.name || "";
-    document.getElementById("snakeIDInput").value = snake.ID || snake.morph || "";
+    document.getElementById("snakeIDInput").value = window.SnakeData.getSnakeCollectionId(snake);
     document.getElementById("binNumberInput").value = snake.binNumber || "";
     document.getElementById("sexInput").value = snake.sex || "Unknown";
     document.getElementById("statusInput").value = snake.status || "Holdback";
@@ -3828,9 +3828,9 @@ function initMoneySection() {
 
 async function saveSnakeFromPage() {
     const name = document.getElementById("nameInput").value.trim();
-    const morph = document.getElementById("snakeIDInput").value.trim();
+    const collectionId = document.getElementById("snakeIDInput").value.trim();
 
-    if (name === "" || morph === "") {
+    if (name === "" || collectionId === "") {
         expandSectionContaining(document.getElementById("nameInput"));
         alert("Please enter at least a name and ID.");
         return;
@@ -3879,10 +3879,9 @@ async function saveSnakeFromPage() {
 
     const snake = {
         ...existingSnake,
-        id: existingSnake.id || window.SnakeData.createSnakeId({ name, ID: morph, morph }, snakes.length),
+        id: existingSnake.id || window.SnakeData.createSnakeId({ name, ID: collectionId }, snakes.length),
         name,
-        ID: morph,
-        morph,
+        ID: collectionId,
         binNumber: document.getElementById("binNumberInput").value.trim(),
         sex: document.getElementById("sexInput").value,
         weight: document.getElementById("weightInput").value,
@@ -3958,6 +3957,11 @@ async function saveSnakeFromPage() {
         holdNote: document.getElementById("holdNoteInput").value.trim(),
         holdPaymentPlan: document.getElementById("holdPaymentPlanInput").checked
     };
+
+    // Drop the old duplicate code on edit, while retaining genuine morph labels.
+    if (snake.morph && (snake.morph === existingSnake.ID || snake.morph === collectionId)) {
+        delete snake.morph;
+    }
 
     // The Main Photo URL field is authoritative for the main photo; the
     // gallery array rides along so every photo syncs with the snapshot.

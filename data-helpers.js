@@ -279,8 +279,33 @@ function filterDeletedClutches(clutches, tombstones = readDeletedClutches()) {
     };
 })();
 
+function legacyCollectionCode(value) {
+    const text = String(value || "").trim();
+    return /^[a-z][a-z0-9]*-(?=[a-z0-9-]*\d)[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(text) ? text : "";
+}
+
+function getSnakeCollectionId(snake) {
+    return String(snake && snake.ID || "").trim() || legacyCollectionCode(snake && snake.morph);
+}
+
 function getSnakeIdentityText(snake) {
-    return snake.ID || snake.morph || snake.name || "Unknown snake";
+    return getSnakeCollectionId(snake) || snake.name || "Unknown snake";
+}
+
+// Older snapshots sometimes stored the collection code in morph. Only copy
+// code-shaped values automatically, since older records also use morph for
+// actual morph names. Keep the original field for older clients and snapshots.
+function migrateSnakeCollectionIds(snakes) {
+    let changed = false;
+    const migrated = snakes.map(snake => {
+        const legacy = legacyCollectionCode(snake.morph);
+        if (String(snake.ID || "").trim() || !legacy) {
+            return snake;
+        }
+        changed = true;
+        return { ...snake, ID: legacy };
+    });
+    return { snakes: migrated, changed };
 }
 
 function createSnakeId(snake, index) {
@@ -400,9 +425,10 @@ function reconcileCurrentWeights(snakes) {
 function loadSnakesWithIds(fallbackValue = []) {
     const loadedSnakes = readStorageArray("snakes", fallbackValue);
     const migration = ensureSnakeIds(loadedSnakes);
-    const weights = reconcileCurrentWeights(migration.snakes);
+    const collectionIds = migrateSnakeCollectionIds(migration.snakes);
+    const weights = reconcileCurrentWeights(collectionIds.snakes);
 
-    if (migration.changed || weights.changed) {
+    if (migration.changed || collectionIds.changed || weights.changed) {
         saveStorageArray("snakes", weights.snakes);
     }
 
@@ -557,6 +583,8 @@ window.SnakeData = {
     filterDeletedClutches,
     clutchTokenKey,
     getSnakeIdentityText,
+    getSnakeCollectionId,
+    migrateSnakeCollectionIds,
     createSnakeId,
     ensureSnakeIds,
     latestWeighIn,

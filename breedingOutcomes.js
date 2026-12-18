@@ -1071,11 +1071,8 @@ function createHatchlingRecord(clutch, row, hatchDate) {
     return {
         id: hatchlingId,
         name: row.name,
-        // The form stores the ID in both fields. A new hatchling gets its own
-        // SS-C26-1-01 code, whose clutch part sorts the siblings together; the
-        // actual morph lives in genes.
+        // A new hatchling gets its own collection code. Its genetics live in genes.
         ID: animalId,
-        morph: animalId,
         sex: row.sex,
         bananaMaker: makerState.maker || "",
         weight: "",
