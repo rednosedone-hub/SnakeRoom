@@ -523,6 +523,17 @@
                         placeholder="Feeder size (add F/T for frozen)">
                     </label>
                     <label class="form-field">
+                        <span>Feeding rule</span>
+                        <select id="feedingRuleInput" onchange="updateFeederSuggestion()">
+                            <option value="inherit">Collection default</option>
+                            <option value="routine">Routine by life stage</option>
+                            <option value="weight15">Percentage of body weight</option>
+                            <option value="smallRat">Small Rat</option>
+                            <option value="mediumRat">Medium Rat</option>
+                            <option value="legacy">Existing weight and sex thresholds</option>
+                        </select>
+                    </label>
+                    <label class="form-field">
                         <span>Feeding Result</span>
                         <select id="feedingResultInput" onchange="updateFeedingReasonVisibility(this.value)">
                             <option value="">Select result</option>
@@ -549,6 +560,7 @@
                     <button type="button" onclick="useSuggestedFeederSize()" class="gene-action-button">
                         Use Suggested
                     </button>
+                    <a href="feeding-rules.html">Collection feeding rules</a>
                 </div>
 
                 <div class="suggestion-row" id="feedingHoldRow" style="display: none;">
@@ -883,7 +895,7 @@
     <script src="data-helpers.js?v=8"></script>
     <script src="backup-helpers.js?v=1"></script>
     <script src="cloud-sync.js?v=23"></script>
-    <script src="auto-sync.js?v=9"></script>
+    <script src="auto-sync.js?v=10"></script>
     <script src="plans.js?v=5"></script>
     <script src="account-gate.js?v=1"></script>
     <script src="geneCatalog.js?v=8"></script>
@@ -893,6 +905,7 @@
     <script src="genes.js?v=15"></script>
     <script src="banana-maker-helpers.js?v=5"></script>
     <script src="feed-helpers.js?v=6"></script>
+    <script src="feeding-rules.js?v=2"></script>
     <script src="finance-helpers.js?v=9"></script>
     <script src="sales-helpers.js?v=5"></script>
     <script src="buyer-helpers.js?v=5"></script>
@@ -909,7 +922,7 @@
     <script src="storefront-sync.js?v=1"></script>
     <script src="transfer-helpers.js?v=1"></script>
     <script src="transfer-sync.js?v=1"></script>
-    <script src="snake-form.js?v=55"></script>
+    <script src="snake-form.js?v=56"></script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }</script>
     <script src="nav-scroll.js?v=1"></script>
 </body>

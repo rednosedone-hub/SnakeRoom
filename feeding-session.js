@@ -132,7 +132,8 @@ function renderFeedingTable(dueItems) {
     const rows = dueItems.map(item => {
         const snake = item.snake;
         const index = item.originalIndex;
-        const feederCell = describeFeederForRow(snake);
+        const target = window.FeedingRules.recommend(snake).targetGrams;
+        const feederCell = describeFeederForRow(snake) + (target === null ? "" : " · " + target + " g target");
         const morphLabel = window.SnakeData.getSnakeIdentityText(snake);
         const lastFedText = snake.lastFed ? snake.lastFed : "No feeding record";
         const pendingResult = pendingFeedingResults.get(index) || "";
@@ -342,7 +343,7 @@ function updateSelectedFeederSizes() {
             return;
         }
 
-        const suggestedFeederSize = getSuggestedFeederSize(snake.weight, snake.sex);
+        const suggestedFeederSize = window.FeedingRules.recommend(snake).size;
 
         if (suggestedFeederSize) {
             // Keep the F/T marker: changing the size must not change how it is fed.

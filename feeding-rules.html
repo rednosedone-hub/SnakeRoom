@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Snake Room - Feeding Rules</title>
+    <link rel="stylesheet" href="style.css?v=105">
+</head>
+<body>
+    <div class="page-container">
+        <h1>Feeding Rules</h1>
+        <div class="button-row">
+            <a href="snakes.html" class="main-button">Collection</a>
+            <a href="feeding-session.html" class="main-button">Feeding Session</a>
+            <a href="feeders.html" class="main-button">Feeders</a>
+        </div>
+        <section class="form-section">
+            <h2>Collection default</h2>
+            <label class="form-field">
+                <span>Recommendation rule</span>
+                <select id="defaultRule"></select>
+            </label>
+            <p class="empty-message">The life-stage routine uses the percentage for Hatchling and Juvenile, Medium Rat for Breeder, and Small Rat for other statuses. Individual snakes can override this rule.</p>
+            <label class="form-field">
+                <span>Body weight percentage</span>
+                <input id="weightPercent" type="number" min="0.1" max="100" step="0.1" value="15">
+            </label>
+            <p class="empty-message">Feeding intervals remain on each snake's record. Changing the rule leaves those intervals unchanged.</p>
+            <button type="button" id="setTwoWeeks" class="secondary-button">Set active snakes to 14 days</button>
+        </section>
+        <section class="form-section">
+            <h2>Feeder weight ranges</h2>
+            <p class="empty-message">Enter feeder weights in grams. Targets are rounded to the nearest gram for matching. Leave ranges blank to show only the target weight.</p>
+            <div id="rangeRows"></div>
+            <button type="button" id="addRange" class="secondary-button">Add range</button>
+            <button type="button" id="loadSupplierRanges" class="secondary-button">Load supplier ranges</button>
+        </section>
+        <button type="button" id="saveRules" class="main-button">Save feeding rules</button>
+        <p id="rulesMessage" role="status"></p>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="data-helpers.js?v=8"></script>
+    <script src="backup-helpers.js?v=1"></script>
+    <script src="cloud-sync.js?v=23"></script>
+    <script src="auto-sync.js?v=10"></script>
+    <script src="account-gate.js?v=1"></script>
+    <script src="feeding-rules.js?v=2"></script>
+    <script src="feeding-rules-page.js?v=2"></script>
+</body>
+</html>

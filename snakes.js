@@ -855,10 +855,12 @@ function updateSelectedFeederSizes() {
 
     selectedSnakeIndexes.forEach(index => {
         const snake = snakes[index];
-        const suggestedFeederSize = getSuggestedFeederSize(snake.weight, snake.sex);
+        const suggestedFeederSize = window.FeedingRules.recommend(snake).size;
 
         if (suggestedFeederSize) {
-            snake.feederSize = suggestedFeederSize;
+            snake.feederSize = window.SnakeFeeders
+                ? window.SnakeFeeders.withFeederMarker(snake.feederSize, suggestedFeederSize)
+                : suggestedFeederSize;
             updatedCount += 1;
         }
     });

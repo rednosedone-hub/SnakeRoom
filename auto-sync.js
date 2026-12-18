@@ -46,6 +46,7 @@
         "financeExpenses",
         "financeExpos",
         "feederSettings",
+        "feedingRuleSettings",
         "feederInventory"
     ];
 
@@ -60,6 +61,7 @@
         financeExpenses: "costs",
         financeExpos: "shows",
         feederSettings: "feeder settings",
+        feedingRuleSettings: "feeding rules",
         feederInventory: "feeder stock"
     };
 

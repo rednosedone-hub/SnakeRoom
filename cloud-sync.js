@@ -30,6 +30,7 @@
         "financeExpenses",
         "financeExpos",
         "feederSettings",
+        "feedingRuleSettings",
         "feederInventory",
         "buyers",
         "storefrontContact",

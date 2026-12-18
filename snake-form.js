@@ -43,50 +43,32 @@ function getEditingIndex() {
     return null;
 }
 
+function getFormFeedingRecommendation() {
+    return window.FeedingRules.recommend({
+        weight: document.getElementById("weightInput").value,
+        sex: document.getElementById("sexInput").value,
+        status: document.getElementById("statusInput").value,
+        feedingRule: document.getElementById("feedingRuleInput").value
+    });
+}
+
 function updateFeederSuggestion() {
-    const suggestionText = document.getElementById("feederSuggestionText");
-    if (!suggestionText) return;
-
-    const weight = document.getElementById("weightInput").value;
-    const sex = document.getElementById("sexInput").value;
-    const suggestedFeederSize = getSuggestedFeederSize(weight, sex);
-
-    if (!suggestedFeederSize) {
-        suggestionText.textContent = "Enter weight to suggest feeder size.";
-        return;
-    }
-
-    // The marker decides whether the meal comes out of the freezer, so say
-    // when it will be kept and mention it when there is none.
-    const currentKind = window.SnakeFeeders
-        ? window.SnakeFeeders.parseFeederSize(document.getElementById("feederSizeInput").value).kind
-        : "";
-    const kindNote = currentKind === "frozen"
-        ? " · F/T will be kept"
-        : currentKind === "live"
-            ? " · live marker will be kept"
-            : " · add F/T for a frozen feeder";
-
-    suggestionText.textContent = `Suggested feeder: ${suggestedFeederSize}${kindNote}`;
+    const text = document.getElementById("feederSuggestionText");
+    if (!text) return;
+    const recommendation = getFormFeedingRecommendation();
+    text.textContent = "Suggestion: " + window.FeedingRules.describe(recommendation);
 }
 
 function useSuggestedFeederSize() {
-    const weight = document.getElementById("weightInput").value;
-    const sex = document.getElementById("sexInput").value;
-    const suggestedFeederSize = getSuggestedFeederSize(weight, sex);
-
-    if (!suggestedFeederSize) {
-        alert("Enter a weight first.");
+    const recommendation = getFormFeedingRecommendation();
+    if (!recommendation.size) {
+        alert(window.FeedingRules.describe(recommendation));
         return;
     }
-
-    const feederSizeInput = document.getElementById("feederSizeInput");
-
-    // Keep an existing F/T (or live) marker: the suggestion is a size, not a
-    // change in how the snake is fed.
-    feederSizeInput.value = window.SnakeFeeders
-        ? window.SnakeFeeders.withFeederMarker(feederSizeInput.value, suggestedFeederSize)
-        : suggestedFeederSize;
+    const input = document.getElementById("feederSizeInput");
+    input.value = window.SnakeFeeders
+        ? window.SnakeFeeders.withFeederMarker(input.value, recommendation.size)
+        : recommendation.size;
 }
 
 function setupGeneOptions() {
@@ -1487,6 +1469,7 @@ function fillFormForEdit() {
         }
 
         document.getElementById("feedingIntervalInput").value = "14";
+        document.getElementById("feedingRuleInput").value = "inherit";
         document.getElementById("binNumberInput").value = "";
         document.getElementById("retiredDateInput").value = "";
         document.getElementById("retiredReasonInput").value = "";
@@ -1542,6 +1525,7 @@ function fillFormForEdit() {
     document.getElementById("acquiredDateInput").value = snake.acquiredDate || "";
     document.getElementById("lastFedInput").value = snake.lastFed || "";
     document.getElementById("feedingIntervalInput").value = snake.feedingIntervalDays || "7";
+    document.getElementById("feedingRuleInput").value = snake.feedingRule || "inherit";
     document.getElementById("feederSizeInput").value = snake.feederSize || "";
     document.getElementById("imageInput").value = snake.image || "";
     document.getElementById("retiredDateInput").value = snake.retiredDate || "";
@@ -3770,6 +3754,7 @@ function initMoneySection() {
 
     if (statusInput) {
         statusInput.addEventListener("change", () => {
+            updateFeederSuggestion();
             const saleDate = document.getElementById("saleDateInput");
             const salePrice = document.getElementById("salePriceInput");
             const holdPrice = Number(document.getElementById("holdPriceInput").value) || 0;
@@ -3866,6 +3851,7 @@ async function saveSnakeFromPage() {
         weightHistory: [...getCurrentWeightHistory()],
         lastFed: document.getElementById("lastFedInput").value,
         feedingIntervalDays: document.getElementById("feedingIntervalInput").value || 7,
+        feedingRule: document.getElementById("feedingRuleInput").value,
         feederSize: document.getElementById("feederSizeInput").value.trim(),
         feedingHistory: [...getCurrentFeedingHistory()],
         shedHistory: [...getCurrentShedHistory()],
