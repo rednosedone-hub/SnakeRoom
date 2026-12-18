@@ -26,6 +26,7 @@
     padding: 10px;
     border: 1px solid var(--goldenrod-color);
     border-radius: 8px;
+    color: var(--text-color, #e6d986);
 }
 
 .feeding-sheet-bin, .feeding-sheet-name {
@@ -36,6 +37,7 @@
     display: grid;
     gap: 4px;
     font-size: 0.85rem;
+    color: var(--text-color, #e6d986);
 }
 
 .feeding-sheet-weight input {
@@ -43,6 +45,21 @@
     width: 100%;
     min-width: 0;
     padding: 8px;
+    color: #fff0a6;
+    background: #202052;
+    border: 2px solid var(--goldenrod-color, #b18515);
+    border-radius: 6px;
+    color-scheme: dark;
+}
+
+.feeding-sheet-weight input::placeholder {
+    color: #d6cead;
+    opacity: 1;
+}
+
+.feeding-sheet-weight input:focus-visible {
+    outline: 2px solid var(--gold-color, gold);
+    outline-offset: 2px;
 }
 
 #feedingDayPrintSheet {

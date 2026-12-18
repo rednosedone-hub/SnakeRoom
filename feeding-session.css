@@ -1,0 +1,135 @@
+/* Feeding Session styles. Shared controls remain in style.css. */
+
+/* Feeding session: the feeding-result dropdown inside the table. 16px text
+   keeps iOS from zooming the whole page when it gains focus. */
+.feeding-table select {
+    width: 100%;
+    min-width: 130px;
+    padding: 8px 10px;
+    font-size: 16px;
+    color: var(--gold-color);
+    background-color: #0d0b07;
+    border: 2px solid var(--goldenrod-color);
+    border-radius: 8px;
+}
+
+/* Shown under "Last Fed" when the most recent attempt was refused: the snake
+   stays on the list, so the row has to explain why it is still there. */
+.feeding-refused {
+    display: block;
+    margin-top: 2px;
+    color: #ffb3b3;
+    font-size: 15px;
+}
+
+/* Snakes deliberately off the feeding schedule (ovulation and similar). */
+.feeding-hold-section {
+    margin-top: 26px;
+}
+
+.feeding-hold-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.feeding-hold-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    color: var(--text-color);
+    background-color: var(--background-color);
+    border: 2px solid var(--goldenrod-color);
+    border-radius: 8px;
+}
+
+.feeding-hold-detail {
+    display: block;
+    margin-top: 2px;
+    color: var(--silver-color);
+    font-size: 15px;
+}
+
+.feeding-hold-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.feeding-snooze-status {
+    display: block;
+    margin-top: 2px;
+    color: var(--gold-color);
+    font-size: 15px;
+}
+
+/* Feeding day happens standing in front of a rack with a phone in one hand, so
+   below 700px the wide table becomes one card per snake: the result dropdown
+   is reachable without scrolling sideways. */
+@media (max-width: 700px) {
+    .feeding-table {
+        display: block;
+        min-width: 0;
+        background: none;
+        border: none;
+        box-shadow: none;
+    }
+
+    .feeding-table thead {
+        display: none;
+    }
+
+    .feeding-table tbody,
+    .feeding-table tr,
+    .feeding-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .feeding-table tr {
+        position: relative;
+        margin: 0 0 14px;
+        padding: 14px 14px 14px 52px;
+        background-color: var(--background-color);
+        border: 2px solid var(--gold-color);
+        border-radius: 8px;
+        box-shadow: 4px 4px 2px 1px var(--goldenrod-color);
+    }
+
+    .feeding-table td {
+        padding: 3px 0;
+        border: none;
+        text-align: left;
+    }
+
+    .feeding-table td[data-label]::before {
+        content: attr(data-label) ": ";
+        color: var(--gold-color);
+        font-weight: bold;
+    }
+
+    .feeding-table td.feeding-check {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        width: auto;
+        padding: 0;
+    }
+
+    .feeding-table td.feeding-check input[type="checkbox"] {
+        width: 26px;
+        height: 26px;
+    }
+
+    .feeding-table td.feeding-result-cell {
+        margin-top: 8px;
+    }
+
+    .feeding-table td.feeding-result-cell::before {
+        display: block;
+        margin-bottom: 4px;
+    }
+}
