@@ -514,6 +514,16 @@
     // Pairing math runs on the calculator page and nowhere else, so the gallery
     // link in the results knows the same names and genotypes the table shows.
     function calculatePairing() {
+        const errors = ["female", "male"].flatMap(parent => {
+            const validation = window.GeneTools.validateAllelicGenes(parentGenes[parent]);
+            const label = parent === "female" ? "Female" : "Male";
+            return validation.errors.map(error => `${label}: ${error}`);
+        });
+        if (errors.length) {
+            savePairing();
+            elements.results.textContent = `Check the parent genes before calculating. ${errors.join(" ")}`;
+            return;
+        }
         const outcomes = window.MorphCalculator.calculatePairing(
             parentGenes.female,
             parentGenes.male

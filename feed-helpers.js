@@ -40,23 +40,24 @@ function getDaysSince(dateText) {
         return null;
     }
 
-    const cleanDateText = String(dateText).trim();
-    const dateParts = cleanDateText.split("-").map(Number);
-
-    if (dateParts.length !== 3 || dateParts.some(part => Number.isNaN(part))) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateText).trim());
+    if (!match) {
         return null;
     }
 
+    const [, year, month, day] = match.map(Number);
+    // Compare calendar dates in UTC so local daylight-saving changes cannot
+    // turn a calendar day into 23 or 25 elapsed hours.
+    const date = new Date(0);
+    date.setUTCFullYear(year, month - 1, day);
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+        return null;
+    }
     const today = new Date();
-    const todayDate = new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate()
-    );
-    const date = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
-    const millisecondsPerDay = 1000 * 60 * 60 * 24;
+    const todayDate = new Date(0);
+    todayDate.setUTCFullYear(today.getFullYear(), today.getMonth(), today.getDate());
 
-    return Math.floor((todayDate - date) / millisecondsPerDay);
+    return (todayDate - date) / 86400000;
 }
 
 function getFeedingInterval(snake) {

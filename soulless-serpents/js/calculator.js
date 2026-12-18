@@ -132,6 +132,16 @@
             return;
         }
 
+        var errors = ["dam", "sire"].flatMap(function (side) {
+            return tools.validateAllelicGenes(state[side]).errors.map(function (error) {
+                return (side === "dam" ? "Dam: " : "Sire: ") + error;
+            });
+        });
+        if (errors.length) {
+            resultsNode.textContent = "Check the parent genes before calculating. " + errors.join(" ");
+            return;
+        }
+
         var outcomes = engine.calculatePairing(state.dam, state.sire);
 
         if (!outcomes.length) {

@@ -19,6 +19,35 @@ vm.runInContext(
 
 const feeding = context.window;
 
+test("feeding dates count calendar days across daylight-saving changes", () => {
+    const { execFileSync } = require("node:child_process");
+    const script = `
+        const fs = require("node:fs");
+        const vm = require("node:vm");
+        const assert = require("node:assert/strict");
+        let now;
+        class FixedDate extends Date {
+            constructor(...args) { super(...(args.length ? args : [now])); }
+        }
+        const context = { Date: FixedDate };
+        context.window = context;
+        vm.createContext(context);
+        vm.runInContext(fs.readFileSync("feed-helpers.js", "utf8"), context);
+        now = new Date(2026, 2, 9, 12).getTime();
+        assert.equal(context.getDaysSince("2026-03-08"), 1);
+        assert.equal(context.getDaysSince("2026-03-10"), -1);
+        assert.equal(context.getDaysSince("2026-02-31"), null);
+        now = new Date(2026, 10, 2, 12).getTime();
+        assert.equal(context.getDaysSince("2026-11-01"), 1);
+        now = new Date(2024, 2, 1, 12).getTime();
+        assert.equal(context.getDaysSince("2024-02-29"), 1);
+    `;
+    execFileSync(process.execPath, ["-e", script], {
+        cwd: projectRoot,
+        env: { ...process.env, TZ: "America/Toronto" }
+    });
+});
+
 test("feeder suggestions use the shared weight thresholds", () => {
     const suggest = feeding.getSuggestedFeederSize;
     for (const [weight, expected] of [

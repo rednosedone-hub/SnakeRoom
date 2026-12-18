@@ -5,6 +5,77 @@ const { createAppContext } = require("./helpers/load-app");
 const { window } = createAppContext();
 const calculator = window.MorphCalculator;
 
+test("Cinnamon Enchi Pastel x Cinnamon Enchi gives only valid locus combinations", () => {
+    const outcomes = calculator.calculatePairing(
+        ["Cinnamon", "Enchi", "Pastel"].map(name => ({ name, copies: 1 })),
+        ["Cinnamon", "Enchi"].map(name => ({ name, copies: 1 }))
+    );
+    const probabilities = Object.fromEntries(outcomes.map(outcome => [
+        outcome.geneDetails.map(gene => gene.label).sort().join(","),
+        outcome.probability
+    ]));
+    assert.deepEqual(probabilities, {
+        "Cinnamon,Enchi,Pastel": 0.25,
+        "Cinnamon,Enchi": 0.25,
+        "Pastel,Super Cinnamon": 0.125,
+        "Pastel,Super Enchi": 0.125,
+        "Super Cinnamon": 0.125,
+        "Super Enchi": 0.125
+    });
+});
+
+test("Enchi and Cinnamon share a locus and cannot form a super plus the other allele", () => {
+    const parent = [{ name: "Enchi", copies: 1 }, { name: "Cinnamon", copies: 1 }];
+    const outcomes = calculator.calculatePairing(parent, parent);
+    const probabilities = Object.fromEntries(outcomes.map(outcome => [
+        outcome.geneDetails.map(gene => `${gene.name}:${gene.copies}`).sort().join(","),
+        outcome.probability
+    ]));
+    assert.deepEqual(probabilities, {
+        "Cinnamon:2": 0.25,
+        "Cinnamon:1,Enchi:1": 0.5,
+        "Enchi:2": 0.25
+    });
+    assert.equal(outcomes.some(outcome => outcome.morphName.includes("Super Enchi")
+        && outcome.geneDetails.some(gene => gene.name === "Cinnamon")), false);
+});
+
+test("an impossible parent at the Enchi/Cinnamon locus produces no predictions", () => {
+    assert.equal(calculator.calculatePairing([
+        { name: "Enchi", copies: 2 }, { name: "Cinnamon", copies: 1 }
+    ], []).length, 0);
+});
+
+test("shared-locus compound parents pass one allele each", () => {
+    const parent = [{ name: "Cinnamon", copies: 1 }, { name: "Black Pastel", copies: 1 }];
+    const outcomes = calculator.calculatePairing(parent, parent);
+    assert.equal(outcomes.length, 3);
+    const genotype = outcome => outcome.geneDetails.map(gene => `${gene.name}:${gene.copies}`).sort().join(",");
+    const probabilities = Object.fromEntries(outcomes.map(outcome => [genotype(outcome), outcome.probability]));
+    assert.deepEqual(probabilities, {
+        "Cinnamon:2": 0.25,
+        "Black Pastel:1,Cinnamon:1": 0.5,
+        "Black Pastel:2": 0.25
+    });
+});
+
+test("a compound crossed with normal cannot produce a normal offspring", () => {
+    const outcomes = calculator.calculatePairing(
+        [{ name: "Cinnamon", copies: 1 }, { name: "Black Pastel", copies: 1 }], []
+    );
+    assert.equal(outcomes.length, 2);
+    assert.ok(outcomes.every(outcome => outcome.geneDetails.length === 1 && outcome.probability === 0.5));
+});
+
+test("independent loci still combine with a shared locus", () => {
+    const outcomes = calculator.calculatePairing([
+        { name: "Cinnamon", copies: 1 }, { name: "Black Pastel", copies: 1 },
+        { name: "Pastel", copies: 1 }
+    ], []);
+    assert.equal(outcomes.length, 4);
+    assert.ok(outcomes.every(outcome => outcome.probability === 0.25));
+});
+
 function calculateClownPair() {
     return calculator.calculatePairing(
         [

@@ -126,7 +126,9 @@
                     nextOutcomes.push({
                         genes: {
                             ...outcome.genes,
-                            [distribution.name]: { copies: option.copies, hetOdds: option.hetOdds ?? null }
+                            ...(option.genes || {
+                                [distribution.name]: { copies: option.copies, hetOdds: option.hetOdds ?? null }
+                            })
                         },
                         probability: outcome.probability * option.probability
                     });
@@ -135,6 +137,51 @@
 
             return nextOutcomes;
         }, [{ genes: {}, probability: 1 }]);
+    }
+
+    // A parent contributes exactly one allele at each shared locus. Possible
+    // hets are sampled as uncertain parental copies before choosing a gamete.
+    function getLocusGametes(records) {
+        let genotypes = [{ alleles: [], probability: 1 }];
+        records.forEach(({ name, copies, hetOdds }) => {
+            if (!copies) return;
+            const certainty = hetOdds ?? 1;
+            genotypes = genotypes.flatMap(genotype => {
+                const present = {
+                    alleles: [...genotype.alleles, ...Array(copies).fill(name)],
+                    probability: genotype.probability * certainty
+                };
+                return certainty === 1 ? [present] : [
+                    present,
+                    { alleles: genotype.alleles, probability: genotype.probability * (1 - certainty) }
+                ];
+            }).filter(genotype => genotype.alleles.length <= 2);
+        });
+        const total = genotypes.reduce((sum, genotype) => sum + genotype.probability, 0);
+        if (!total) return [];
+        const gametes = new Map();
+        genotypes.forEach(({ alleles, probability }) => {
+            const pair = [...alleles, ...Array(2 - alleles.length).fill(null)];
+            pair.forEach(allele => {
+                gametes.set(allele, (gametes.get(allele) || 0) + probability / total / 2);
+            });
+        });
+        return Array.from(gametes, ([allele, probability]) => ({ allele, probability }));
+    }
+
+    function getLocusDistribution(names, femaleMap, maleMap) {
+        const female = getLocusGametes(names.map(name => femaleMap.get(name)).filter(Boolean));
+        const male = getLocusGametes(names.map(name => maleMap.get(name)).filter(Boolean));
+        const outcomes = [];
+        female.forEach(left => male.forEach(right => {
+            const genes = {};
+            names.forEach(name => {
+                const copies = Number(left.allele === name) + Number(right.allele === name);
+                if (copies) genes[name] = { copies, hetOdds: null };
+            });
+            outcomes.push({ genes, probability: left.probability * right.probability });
+        }));
+        return { options: outcomes };
     }
 
     function describeOutcomeGenes(geneCopies) {
@@ -413,14 +460,26 @@
             return [];
         }
 
-        const distributions = geneNames.map(name => ({
-            name,
-            options: getCopyDistribution(
-                femaleMap.get(name) || { copies: 0, hetOdds: null },
-                maleMap.get(name) || { copies: 0, hetOdds: null },
-                getGene(name)
-            )
-        }));
+        const loci = new Map();
+        geneNames.forEach(name => {
+            const gene = getGene(name);
+            const group = gene && (gene.allelicGroup || gene.complex);
+            const key = group ? `group:${group.toLowerCase()}` : `gene:${name}`;
+            if (!loci.has(key)) loci.set(key, []);
+            loci.get(key).push(name);
+        });
+        const distributions = Array.from(loci.values(), names => {
+            if (names.length > 1) return getLocusDistribution(names, femaleMap, maleMap);
+            const [name] = names;
+            return {
+                name,
+                options: getCopyDistribution(
+                    femaleMap.get(name) || { copies: 0, hetOdds: null },
+                    maleMap.get(name) || { copies: 0, hetOdds: null },
+                    getGene(name)
+                )
+            };
+        });
 
         return summarizeOutcomes(combineDistributions(distributions), { femaleMap, maleMap });
     }
