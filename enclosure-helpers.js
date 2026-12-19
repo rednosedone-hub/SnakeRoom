@@ -2,6 +2,18 @@
     const KEY = "enclosureLayout";
     const binKey = value => String(value || "").trim().toLowerCase()
         .replace(/-(\d+)$/, (_, number) => "-" + Number(number));
+    const naturalOrder = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+    function compareBinNumbers(a, b, direction = 1) {
+        const left = String(a ?? "").trim();
+        const right = String(b ?? "").trim();
+        if (!left && !right) return 0;
+        if (!left) return 1;
+        if (!right) return -1;
+        return naturalOrder.compare(left, right) * direction;
+    }
+    function sortRacks(racks) {
+        return (racks || []).slice().sort((a, b) => compareBinNumbers(a.prefix, b.prefix));
+    }
     function suggestedStage(prefix) {
         if (!/^\d{2}$/.test(String(prefix))) return "";
         const number = Number(prefix);
@@ -41,10 +53,10 @@
             entry.max = Math.max(entry.max, slot);
             prefixes.set(key, entry);
         }
-        return [...prefixes.values()].map(({ prefix, max }) => {
+        return sortRacks([...prefixes.values()].map(({ prefix, max }) => {
             const columns = Math.ceil(max / 50);
             return { prefix, rows: Math.max(8, Math.ceil(max / columns)), columns };
-        }).sort((a, b) => a.prefix.localeCompare(b.prefix, undefined, { numeric: true }));
+        }));
     }
     function validateRacks(racks) {
         const normalized = (racks || []).map(normalizeRack);
@@ -93,7 +105,7 @@
         }
         return "";
     }
-    const api = { KEY, binKey, suggestedStage, normalizeRack, slotBin, inferRacks, validateRacks, occupants, sharedBinError, validateBins };
+    const api = { KEY, binKey, compareBinNumbers, sortRacks, suggestedStage, normalizeRack, slotBin, inferRacks, validateRacks, occupants, sharedBinError, validateBins };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     if (root) root.Enclosures = api;
 })(typeof window !== "undefined" ? window : null);

@@ -46,9 +46,15 @@
         button.onclick = () => endShare(share.id);
         return button;
     }
-    function editor(rack) {
-        const row = document.createElement("div");
+    function editor(rack, expanded = false) {
+        const row = document.createElement("details");
         row.className = "rack-editor";
+        row.open = expanded;
+        const heading = document.createElement("summary");
+        heading.textContent = rack.prefix ? "Rack " + rack.prefix : "New rack";
+        const fields = document.createElement("div");
+        fields.className = "rack-editor-fields";
+        row.append(heading, fields);
         for (const [field, label, type, min, max] of [
             ["prefix", "Rack name / prefix", "text"], ["rows", "Height (rows)", "number", 1, 50],
             ["columns", "Width (columns)", "number", 1, 20]
@@ -62,16 +68,19 @@
             input.value = rack[field];
             input.dataset.field = field;
             input.required = true;
+            if (field === "prefix") input.oninput = () => {
+                heading.textContent = input.value.trim() ? "Rack " + input.value.trim() : "New rack";
+            };
             if (type === "number") { input.min = min; input.max = max; input.step = 1; }
             wrapper.append(caption, input);
-            row.append(wrapper);
+            fields.append(wrapper);
         }
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "secondary-button";
         remove.textContent = "Remove";
         remove.onclick = () => row.remove();
-        row.append(remove);
+        fields.append(remove);
         const stageLabel = document.createElement("label");
         stageLabel.className = "form-field rack-stage";
         const stageCaption = document.createElement("span");
@@ -81,7 +90,7 @@
         stage.value = rack.stage || "";
         stage.setAttribute("list", "stageOptions");
         stageLabel.append(stageCaption, stage);
-        row.append(stageLabel);
+        fields.append(stageLabel);
         const details = document.createElement("details");
         details.className = "rack-labels";
         const summary = document.createElement("summary");
@@ -94,12 +103,12 @@
         labels.value = (rack.labels || []).join("\n");
         labels.setAttribute("aria-label", "Custom bin labels");
         details.append(summary, hint, labels);
-        row.append(details);
+        fields.append(details);
         $("rackEditors").append(row);
     }
     function renderEditors() {
         $("rackEditors").replaceChildren();
-        racks.forEach(editor);
+        E.sortRacks(racks).forEach(rack => editor(rack));
     }
     function assign(bin) {
         selectedBin = bin;
@@ -117,7 +126,7 @@
         maps.replaceChildren();
         const mapped = new Set();
         const groups = new Map();
-        for (const rack of racks) {
+        for (const rack of E.sortRacks(racks)) {
             const section = document.createElement("section");
             section.className = "rack-map";
             const title = document.createElement("h3");
@@ -216,7 +225,7 @@
             }
         }
     }
-    $("addRack").onclick = () => editor({ prefix: "", rows: 8, columns: 1, stage: "" });
+    $("addRack").onclick = () => editor({ prefix: "", rows: 8, columns: 1, stage: "" }, true);
     $("rangeForm").onsubmit = event => {
         event.preventDefault();
         const first = Number($("rangeFirst").value);
@@ -258,6 +267,10 @@
         renderEditors();
         render();
     };
+    $("rackForm").addEventListener("invalid", event => {
+        const rack = event.target.closest(".rack-editor");
+        if (rack) rack.open = true;
+    }, true);
     $("assignForm").onsubmit = event => {
         event.preventDefault();
         const snake = snakes.find(item => item.id === $("assignSnake").value);

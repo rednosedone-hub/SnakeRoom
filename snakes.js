@@ -332,23 +332,8 @@ function compareByIdentity(direction) {
 
 function compareByBin(direction) {
     return (a, b) => {
-        // Put snakes with no bin at the end.
-        if (!a.binNumber && !b.binNumber) return 0;
-        if (!a.binNumber) return 1;
-        if (!b.binNumber) return -1;
-
-        const binA = String(a.binNumber).split("-");
-        const binB = String(b.binNumber).split("-");
-        const rowA = Number(binA[0]);
-        const positionA = Number(binA[1]);
-        const rowB = Number(binB[0]);
-        const positionB = Number(binB[1]);
-
-        if (rowA !== rowB) {
-            return (rowA - rowB) * direction;
-        }
-
-        return (positionA - positionB) * direction;
+        const order = window.Enclosures.compareBinNumbers(a.binNumber, b.binNumber, direction);
+        return order || String(a.name || "").localeCompare(String(b.name || ""));
     };
 }
 
@@ -687,6 +672,7 @@ function renderSnakeTableHeader() {
         { label: `<input type="checkbox" onchange="toggleAllVisibleSnakes(this.checked)">` },
         { label: "Name", sortKey: "name" },
         { label: "ID", sortKey: "morph" },
+        { label: "Bin", sortKey: "binNumber" },
         { label: "Sex", sortKey: "sex" },
         { label: "Weight", sortKey: "weight" },
         { label: "Last Fed", sortKey: "fed" },
@@ -734,6 +720,7 @@ function renderSnakeTable(snakeList) {
                 </td>
                 <td>${window.SnakeData.getSnakeLinkHtml(snake)}</td>
                 <td>${identityText}</td>
+                <td>${escapeHealthText(snake.binNumber || "")}</td>
                 <td>${snake.sex}${getBananaMakerBadgeHtml(snake)}</td>
                 <td>${weightText}</td>
                 <td>${snake.lastFed || ""}</td>

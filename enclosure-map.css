@@ -1,4 +1,4 @@
-.rack-editor {
+.rack-editor-fields {
     display: grid;
     grid-template-columns: minmax(90px, 2fr) repeat(2, minmax(65px, 1fr)) auto;
     align-items: end;
@@ -13,6 +13,13 @@
     border: 1px solid #816a25;
     border-radius: 6px;
 }
+.rack-editor > summary, .rack-layout-summary {
+    cursor: pointer;
+    color: #ffe19a;
+    font-weight: bold;
+}
+.rack-editor-fields { margin-top: 12px; }
+.rack-layout-summary { font-size: 1.4rem; }
 .rack-labels textarea { width: 100%; box-sizing: border-box; }
 .rack-group { margin: 24px 0; }
 .rack-range-form {
@@ -60,7 +67,7 @@
 }
 .enclosure-dialog::backdrop { background: #0009; }
 @media (max-width: 560px) {
-    .rack-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rack-editor-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print {
     .enclosure-controls, .button-row, .enclosure-dialog { display: none !important; }

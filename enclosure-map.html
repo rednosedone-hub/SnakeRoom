@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Snake Room - Enclosure Map</title>
     <link rel="stylesheet" href="style.css?v=106">
-    <link rel="stylesheet" href="enclosure-map.css?v=3">
+    <link rel="stylesheet" href="enclosure-map.css?v=4">
 </head>
 <body>
     <main class="page-container">
@@ -16,8 +16,8 @@
             <a class="main-button" href="breeding.html">Breeding</a>
             <button class="secondary-button" id="printMap" type="button">Print map</button>
         </div>
-        <section class="form-section enclosure-controls">
-            <h2>Rack layout</h2>
+        <details class="form-section enclosure-controls">
+            <summary class="rack-layout-summary">Rack layout editor</summary>
             <datalist id="stageOptions">
                 <option value="Hatchlings"></option><option value="Juveniles"></option>
                 <option value="Subadults"></option><option value="Adults"></option>
@@ -43,7 +43,7 @@
                 </div>
             </form>
             <p id="rackMessage" role="status"></p>
-        </section>
+        </details>
         <section class="form-section">
             <h2>Racks</h2>
             <p>Select an empty bin to assign a snake. Blue bins show temporary sharing. End sharing to return both snakes to their recorded bins.</p>
@@ -83,7 +83,7 @@
     <script src="plan-access.js?v=1"></script>
     <script src="auto-sync.js?v=11"></script>
     <script src="account-gate.js?v=1"></script>
-    <script src="enclosure-helpers.js?v=3"></script>
-    <script src="enclosure-map.js?v=3"></script>
+    <script src="enclosure-helpers.js?v=4"></script>
+    <script src="enclosure-map.js?v=4"></script>
 </body>
 </html>

@@ -33,3 +33,13 @@ test("life-stage suggestions and custom labels support different rack convention
     assert.ok(E.validateRacks([{ prefix: "A", rows: 1, columns: 1 },
         { prefix: "B", rows: 1, columns: 1, labels: ["A-01"] }]).error);
 });
+
+test("bin sorting handles numeric slots, custom labels and empty bins in both directions", () => {
+    const bins = ["43-05", "31-10", "31-02", "LR", "", "31-01", "2-12", "11-01"];
+    assert.deepEqual(bins.slice().sort((a, b) => E.compareBinNumbers(a, b)),
+        ["2-12", "11-01", "31-01", "31-02", "31-10", "43-05", "LR", ""]);
+    assert.deepEqual(bins.slice().sort((a, b) => E.compareBinNumbers(a, b, -1)),
+        ["LR", "43-05", "31-10", "31-02", "31-01", "11-01", "2-12", ""]);
+    assert.deepEqual(E.sortRacks([{ prefix: "10" }, { prefix: "2" }, { prefix: "1" }]).map(r => r.prefix),
+        ["1", "2", "10"]);
+});
