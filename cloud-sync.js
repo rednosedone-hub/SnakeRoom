@@ -32,6 +32,7 @@
         "feederSettings",
         "feedingRuleSettings",
         "enclosureLayout",
+        "savedCollectionViews",
         "feederInventory",
         "buyers",
         "storefrontContact",

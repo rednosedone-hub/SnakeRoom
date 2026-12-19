@@ -501,6 +501,7 @@ function getFilteredAndSortedSnakes() {
 function renderSnakes() {
     const snakeList = getFilteredAndSortedSnakes();
 
+    window.SavedCollectionViews?.refreshIndicator();
     updateBreedableButton();
 
     window.collectionDebug = {
@@ -1421,6 +1422,37 @@ function renderFilterControls() {
     renderGeneMatchSegmented();
     updateFilterBadge();
 }
+
+function getCurrentCollectionView() {
+    return {
+        filters: { ...collectionFilters, statuses: [...collectionFilters.statuses], genes: [...collectionFilters.genes] },
+        sort: currentSortKey,
+        layout: collectionView
+    };
+}
+
+function applySavedCollectionView(view) {
+    const filters = view.filters || {};
+    collectionFilters = {
+        sex: SEX_FILTER_OPTIONS.includes(filters.sex) ? filters.sex : "All",
+        statuses: Array.isArray(filters.statuses) ? filters.statuses.filter(status => STATUS_FILTER_OPTIONS.includes(status)) : [],
+        morphText: String(filters.morphText || ""),
+        genes: Array.isArray(filters.genes) ? [...filters.genes] : [],
+        geneMatch: filters.geneMatch === "all" ? "all" : "any",
+        readiness: ["ready", "notReady"].includes(filters.readiness) ? filters.readiness : "any"
+    };
+    currentSortKey = SORT_OPTIONS.some(option => option.key === view.sort) ? view.sort : "none";
+    collectionView = view.layout === "table" ? "table" : "cards";
+    saveCollectionFilters();
+    localStorage.setItem("collectionSort", currentSortKey);
+    localStorage.setItem("collectionView", collectionView);
+    renderFilterControls();
+    renderSortPopover();
+    renderSnakes();
+}
+
+window.getCurrentCollectionView = getCurrentCollectionView;
+window.applySavedCollectionView = applySavedCollectionView;
 
 window.deleteSnake = deleteSnake;
 window.retireSnake = retireSnake;

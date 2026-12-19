@@ -1,0 +1,23 @@
+.saved-views {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+}
+.saved-views label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.saved-views select { min-width: 190px; }
+.saved-views button:disabled { opacity: .55; cursor: default; }
+.saved-view-dialog {
+    width: min(90vw, 420px);
+    background: #10112b;
+    color: #ffe19a;
+    border: 1px solid #d9a900;
+    border-radius: 8px;
+}
+.saved-view-dialog::backdrop { background: #0009; }

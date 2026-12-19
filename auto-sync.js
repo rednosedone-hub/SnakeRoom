@@ -48,6 +48,7 @@
         "feederSettings",
         "feedingRuleSettings",
         "enclosureLayout",
+        "savedCollectionViews",
         "feederInventory"
     ];
 
@@ -64,6 +65,7 @@
         feederSettings: "feeder settings",
         feedingRuleSettings: "feeding rules",
         enclosureLayout: "rack layout",
+        savedCollectionViews: "saved collection views",
         feederInventory: "feeder stock"
     };
 
