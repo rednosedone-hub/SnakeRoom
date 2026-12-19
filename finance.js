@@ -379,6 +379,7 @@
     function collectFeederSizes() {
         const sizes = new Set(F.FEEDER_SIZES);
 
+        (window.FeedingRules?.getConfiguredSizes() || []).forEach(size => sizes.add(size));
         Object.keys(settings.feederPrices || {}).forEach(size => sizes.add(size));
         (settings.feederTypes || []).forEach(size => sizes.add(size));
 
@@ -406,6 +407,8 @@
             const price = settings.feederPrices[size];
             const inputId = `feederPrice-${size.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
             const custom = !F.FEEDER_SIZES.includes(size);
+            const hasRange = (window.FeedingRules?.getConfiguredSizes() || [])
+                .some(name => name.toLowerCase() === size.toLowerCase());
 
             return `
                 <div class="feeder-price-row${custom ? " is-custom" : ""}">
@@ -414,7 +417,7 @@
                         data-feeder-size="${escapeHtml(size)}"
                         value="${price ? Number(price).toFixed(2) : ""}"
                         placeholder="0.00">
-                    ${custom
+                    ${custom && !hasRange
                         ? `<button type="button" class="fin-delete-button" data-remove-feeder-type="${escapeHtml(size)}"
                             title="Remove this feeder type">Remove</button>`
                         : ""}

@@ -463,6 +463,8 @@
         }
 
         (includeDefaults ? DEFAULT_FEEDER_SIZES : []).forEach(add);
+        (window.FeedingRules?.getConfiguredSizes() || []).forEach(add);
+        (window.SnakeFinance?.getSettings().feederTypes || []).forEach(add);
         normalizeInventory(inventory).forEach(row => add(row.size));
         // The marker is how the snake is fed, not a separate size to order.
         (Array.isArray(snakes) ? snakes : []).forEach(snake =>

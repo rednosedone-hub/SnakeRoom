@@ -1,0 +1,18 @@
+{
+  "expectedGroups": {
+    "Het Daddy": "bel",
+    "Honey": "bel"
+  },
+  "unresolvedNames": {
+    "Axanthic": "Specify the strain before mapping this name.",
+    "Hypo": "Confirm which hypo line the name refers to.",
+    "Lace": "Confirm whether this needs a catalog entry or an alias.",
+    "Red Stripe": "Confirm the canonical catalog entry.",
+    "Sandblast": "Confirm the canonical catalog entry.",
+    "Paint": "Confirm the canonical catalog entry.",
+    "Granite": "Confirm the canonical catalog entry."
+  },
+  "combinationNotes": {
+    "Pastel,Super Cinnamon": "The previous entries gave both Sterling and Silver Bullet. Confirm the preferred name and record a source before restoring an alternate name."
+  }
+}

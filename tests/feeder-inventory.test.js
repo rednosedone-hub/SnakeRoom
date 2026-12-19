@@ -24,6 +24,16 @@ vm.runInContext(
 );
 
 const feeders = context.window.SnakeFeeders;
+
+test("configured custom sizes are available to inventory and order pickers", () => {
+    context.FeedingRules = { getConfiguredSizes: () => ["Small+", "Medium+"] };
+    try {
+        assert.ok(feeders.collectSizes([], [], true).includes("Small+"));
+        assert.ok(feeders.collectSizes([], [], false).includes("Medium+"));
+    } finally {
+        delete context.FeedingRules;
+    }
+});
 const TODAY = "2026-10-27";
 
 function snake(overrides = {}) {

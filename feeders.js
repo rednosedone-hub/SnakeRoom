@@ -418,6 +418,7 @@
         }
 
         Feeders.getInventory().forEach(row => add(row.size));
+        (window.FeedingRules?.getConfiguredSizes() || []).forEach(add);
         // Only the sizes that actually come out of a freezer belong here: a live
         // feeder is bought for its feeding day and never stocked. "Small Rat
         // F/T" is the freezer row "Small Rat", not a second size.

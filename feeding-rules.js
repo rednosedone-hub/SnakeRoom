@@ -20,12 +20,13 @@
     function readSettings() {
         try {
             const saved = JSON.parse(root.localStorage.getItem(KEY) || "{}");
+            const ranges = Array.isArray(saved.ranges) && (saved.ranges.length || saved.rangesConfigured)
+                ? saved.ranges : SUPPLIER_RANGES.map(range => ({ ...range }));
             return {
-                defaultRule: Object.hasOwn(RULES, saved.defaultRule) ? saved.defaultRule : DEFAULTS.defaultRule,
+                defaultRule: Object.hasOwn(getRuleOptions({ ranges }), saved.defaultRule) ? saved.defaultRule : DEFAULTS.defaultRule,
                 weightPercent: Number(saved.weightPercent) > 0 && Number(saved.weightPercent) <= 100
                     ? Number(saved.weightPercent) : DEFAULTS.weightPercent,
-                ranges: Array.isArray(saved.ranges) && (saved.ranges.length || saved.rangesConfigured)
-                    ? saved.ranges : SUPPLIER_RANGES.map(range => ({ ...range }))
+                ranges
             };
         } catch {
             return { ...DEFAULTS, ranges: SUPPLIER_RANGES.map(range => ({ ...range })) };
@@ -34,6 +35,23 @@
 
     function saveSettings(settings) {
         root.localStorage.setItem(KEY, JSON.stringify(settings));
+    }
+
+    function getConfiguredSizes(settings = readSettings()) {
+        const sizes = new Map();
+        for (const range of settings.ranges || []) {
+            const size = String(range?.size || "").trim();
+            if (size && !sizes.has(size.toLowerCase())) sizes.set(size.toLowerCase(), size);
+        }
+        return [...sizes.values()];
+    }
+
+    function getRuleOptions(settings) {
+        const options = { ...RULES };
+        for (const size of getConfiguredSizes(settings)) {
+            if (size !== RULES.smallRat && size !== RULES.mediumRat) options["fixed:" + size] = size;
+        }
+        return options;
     }
 
     function validateRanges(ranges) {
@@ -50,6 +68,9 @@
             if (valid.some(other => min <= other.max && max >= other.min)) {
                 errors.push(`${size} overlaps another weight range.`);
             }
+            if (valid.some(other => other.size.toLowerCase() === size.toLowerCase())) {
+                errors.push(`${size} already has a weight range. Use one range per size.`);
+            }
             valid.push({ size, min, max });
         });
         return errors;
@@ -58,7 +79,8 @@
     function recommend(snake, settings = readSettings(), legacy = root?.getSuggestedFeederSize) {
         const selected = snake.feedingRule && snake.feedingRule !== "inherit"
             ? snake.feedingRule : settings.defaultRule;
-        let rule = Object.hasOwn(RULES, selected) ? selected : "legacy";
+        const options = getRuleOptions(settings);
+        let rule = Object.hasOwn(options, selected) ? selected : "legacy";
         if (rule === "routine") {
             const status = String(snake.status || "").trim().toLowerCase();
             rule = status === "hatchling" || status === "juvenile" ? "weight15"
@@ -70,6 +92,7 @@
         if (rule === "smallRat" || rule === "mediumRat") {
             return { rule, size: RULES[rule], targetGrams: null };
         }
+        if (rule.startsWith("fixed:")) return { rule, size: options[rule], targetGrams: null };
         const weight = Number(snake.weight);
         const percent = Number(settings.weightPercent) > 0 && Number(settings.weightPercent) <= 100
             ? Number(settings.weightPercent) : 15;
@@ -89,7 +112,7 @@
             : "Enter a body weight"));
     }
 
-    const api = { RULES, SUPPLIER_RANGES, readSettings, saveSettings, validateRanges, recommend, describe };
+    const api = { RULES, SUPPLIER_RANGES, readSettings, saveSettings, getConfiguredSizes, getRuleOptions, validateRanges, recommend, describe };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     if (root) root.FeedingRules = api;
 })(typeof window !== "undefined" ? window : null);

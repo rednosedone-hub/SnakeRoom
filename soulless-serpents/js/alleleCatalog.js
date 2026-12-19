@@ -34,7 +34,7 @@ const alleleCatalog = {
             "Lesser",
             "Butter",
             "Bamboo",
-            "Daddy Gene",
+            "Het Daddy",
             "Honey",
             "Mocha",
             "Mystic",

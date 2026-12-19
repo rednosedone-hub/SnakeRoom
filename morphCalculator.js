@@ -10,7 +10,7 @@
         const hetOdds = Number(record.hetOdds);
 
         return {
-            name: record.name,
+            name: gene ? gene.name : record.name,
             type: gene ? gene.type : record.type || "codom",
             copies: Number.isInteger(copies) ? Math.max(0, Math.min(2, copies)) : 1,
             hetOdds: Number.isFinite(hetOdds) && hetOdds > 0 && hetOdds < 1 ? hetOdds : null

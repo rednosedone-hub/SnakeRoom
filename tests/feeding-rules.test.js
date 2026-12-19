@@ -39,6 +39,23 @@ test("range validation rejects overlaps and invalid weights", () => {
     assert.equal(rules.validateRanges([{ size: "Rat Pup", min: 40, max: 20 }]).length, 1);
 });
 
+test("custom supplier sizes are retained and used for recommendations", () => {
+    const config = { defaultRule: "weight15", weightPercent: 15, ranges: [
+        { size: "Small+", min: 90, max: 99 },
+        { size: "Medium+", min: 140, max: 159 }
+    ] };
+    assert.deepEqual(rules.getConfiguredSizes(config), ["Small+", "Medium+"]);
+    assert.deepEqual(rules.validateRanges(config.ranges), []);
+    assert.equal(rules.recommend({ weight: 1000 }, config).size, "Medium+");
+    assert.equal(rules.getRuleOptions(config)["fixed:Small+"], "Small+");
+    assert.equal(rules.recommend({ feedingRule: "fixed:Small+" }, config).size, "Small+");
+    assert.equal(rules.recommend({}, { ...config, defaultRule: "fixed:Medium+" }).size, "Medium+");
+    assert.ok(rules.validateRanges([
+        { size: "Small+", min: 90, max: 99 },
+        { size: "small+", min: 100, max: 109 }
+    ]).length);
+});
+
 test("the existing rule remains available", () => {
     const result = rules.recommend({ weight: 800, sex: "Female", feedingRule: "legacy" },
         settings, (weight, sex) => weight === 800 && sex === "Female" ? "Small Rat" : "");

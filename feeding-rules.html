@@ -30,7 +30,8 @@
         </section>
         <section class="form-section">
             <h2>Feeder weight ranges</h2>
-            <p class="empty-message">Enter feeder weights in grams. Targets are rounded to the nearest gram for matching. Leave ranges blank to show only the target weight.</p>
+            <p class="empty-message">Enter a size name and its weight range in grams. Type a custom name such as Small+ or Medium+. Targets are rounded to the nearest gram for matching.</p>
+            <datalist id="feederRangeSizes"></datalist>
             <div id="rangeRows"></div>
             <button type="button" id="addRange" class="secondary-button">Add range</button>
             <button type="button" id="loadSupplierRanges" class="secondary-button">Load supplier ranges</button>
@@ -44,7 +45,8 @@
     <script src="cloud-sync.js?v=23"></script>
     <script src="auto-sync.js?v=10"></script>
     <script src="account-gate.js?v=1"></script>
-    <script src="feeding-rules.js?v=2"></script>
-    <script src="feeding-rules-page.js?v=2"></script>
+    <script src="finance-helpers.js?v=9"></script>
+    <script src="feeding-rules.js?v=3"></script>
+    <script src="feeding-rules-page.js?v=3"></script>
 </body>
 </html>

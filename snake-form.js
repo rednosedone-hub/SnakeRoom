@@ -4126,6 +4126,12 @@ setupDefectOptions();
 setupGeneOptions();
 setupGeneShortcutEditor();
 setupFeedingReasonOptions();
+const feedingRuleInput = document.getElementById("feedingRuleInput");
+if (feedingRuleInput && window.FeedingRules) {
+    const options = window.FeedingRules.getRuleOptions(window.FeedingRules.readSettings());
+    Object.entries(options).filter(([id]) => id.startsWith("fixed:"))
+        .forEach(([id, label]) => feedingRuleInput.add(new Option(label, id)));
+}
 setupHealthOptions();
 fillFormForEdit();
 setupPairingReadinessPanel();

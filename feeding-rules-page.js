@@ -4,22 +4,35 @@
     const defaultRule = document.getElementById("defaultRule");
     const rows = document.getElementById("rangeRows");
     const message = document.getElementById("rulesMessage");
-    const sizes = ["Rat Fuzzy", "Rat Pup", "Weaned Rat", "Small Rat", "Medium Rat", "Large Rat"];
+    const suggestions = document.getElementById("feederRangeSizes");
+    const finance = window.SnakeFinance?.getSettings();
+    const sizes = [...new Set([
+        "Rat Fuzzy", "Rat Pup", "Weaned Rat", "Small Rat", "Medium Rat", "Large Rat",
+        ...rules.getConfiguredSizes(settings), ...(finance?.feederTypes || []),
+        ...Object.keys(finance?.feederPrices || {})
+    ])];
+    sizes.forEach(name => suggestions.append(new Option(name, name)));
 
-    for (const [id, label] of Object.entries(rules.RULES)) {
-        defaultRule.add(new Option(label, id));
+    function updateRuleOptions(config) {
+        defaultRule.replaceChildren();
+        for (const [id, label] of Object.entries(rules.getRuleOptions(config))) {
+            defaultRule.add(new Option(label, id));
+        }
+        defaultRule.value = config.defaultRule;
     }
-    defaultRule.value = settings.defaultRule;
+    updateRuleOptions(settings);
     document.getElementById("weightPercent").value = settings.weightPercent;
 
     function addRange(range = {}) {
         const row = document.createElement("div");
         row.className = "form-grid";
-        const size = document.createElement("select");
+        const size = document.createElement("input");
+        size.type = "text";
         size.className = "range-size";
+        size.setAttribute("list", "feederRangeSizes");
         size.setAttribute("aria-label", "Feeder size");
-        sizes.forEach(name => size.add(new Option(name, name)));
-        size.value = range.size || "Small Rat";
+        size.placeholder = "Feeder size, e.g. Small+";
+        size.value = range.size || "";
         const min = document.createElement("input");
         const max = document.createElement("input");
         for (const [input, label, value] of [[min, "Minimum grams", range.min], [max, "Maximum grams", range.max]]) {
@@ -65,17 +78,20 @@
             message.textContent = "Enter a percentage greater than 0 and at most 100.";
             return;
         }
-        const ranges = [...rows.children].map(row => ({
-            size: row.querySelector(".range-size").value,
-            min: row.querySelectorAll("input")[0].value,
-            max: row.querySelectorAll("input")[1].value
-        })).filter(range => range.min || range.max);
+        const ranges = [...rows.children].map(row => {
+            const inputs = row.querySelectorAll('input[type="number"]');
+            return { size: row.querySelector(".range-size").value.trim(), min: inputs[0].value, max: inputs[1].value };
+        }).filter(range => range.size || range.min || range.max);
         const errors = rules.validateRanges(ranges);
+        if (!Object.hasOwn(rules.getRuleOptions({ ranges }), defaultRule.value)) {
+            errors.push("Choose a collection rule that remains in the saved ranges.");
+        }
         if (errors.length) {
             message.textContent = errors.join(" ");
             return;
         }
         rules.saveSettings({ defaultRule: defaultRule.value, weightPercent, ranges, rangesConfigured: true });
+        updateRuleOptions(rules.readSettings());
         message.textContent = "Feeding rules saved.";
     };
 })();
