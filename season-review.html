@@ -58,7 +58,7 @@
                 <div class="fin-kpi-grid" id="seasonKpis"></div>
             </section>
 
-            <section class="form-section">
+            <section class="form-section" id="seasonClutches">
                 <h3>Clutches</h3>
 
                 <p class="empty-message">
@@ -92,17 +92,22 @@
                 </p>
             </section>
 
-            <section class="form-section">
+            <section class="form-section" id="seasonDispositionSection">
                 <h3>Where the hatchlings went</h3>
+                <p><a class="small-link-button" href="photo-timeline.html">Hatchling Photo Timeline</a></p>
 
                 <div class="season-disposition" id="seasonDisposition"></div>
+                <details id="seasonOffspring">
+                    <summary>All season hatchlings</summary>
+                    <div id="seasonOffspringList"></div>
+                </details>
 
                 <p class="empty-message" id="seasonDispositionEmpty" hidden>
                     Nothing hatched this season yet, so there is nowhere for hatchlings to go.
                 </p>
             </section>
 
-            <section class="form-section">
+            <section class="form-section" id="seasonKept">
                 <h3>Kept back</h3>
 
                 <p class="empty-message">
@@ -133,6 +138,20 @@
                 </p>
             </section>
 
+            <section class="form-section" id="seasonComparison">
+                <h3>Season comparison</h3>
+                <label class="fin-inline-field">
+                    <span>Compare with</span>
+                    <select id="comparisonYear"></select>
+                </label>
+                <div class="fin-table-wrap">
+                    <table class="fin-table">
+                        <thead><tr><th>Measure</th><th id="comparisonSelected"></th><th id="comparisonOther"></th></tr></thead>
+                        <tbody id="comparisonBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
             <section class="form-section" id="seasonMoneySection">
                 <h3>Money this season</h3>
 
@@ -152,6 +171,16 @@
                     </p>
 
                     <div class="fin-kpi-grid" id="seasonMoneyKpis"></div>
+
+                    <h4>Clutch financials</h4>
+                    <p class="empty-message">Lifetime sales less explicitly linked costs and estimated feed consumed by the offspring. Shared costs and feeder purchases are excluded. Unpriced feeds make the estimate incomplete.</p>
+                    <div class="fin-table-wrap">
+                        <table class="fin-table">
+                            <thead><tr><th>Clutch</th><th>Sales</th><th>Linked costs</th><th>Feed estimate</th><th>Estimated margin</th></tr></thead>
+                            <tbody id="clutchFinancialBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="empty-message"><a href="finance.html#costs">Assign costs in Finances</a></p>
 
                     <div class="fin-two-column">
                         <div class="fin-block">
@@ -205,9 +234,9 @@
     <script src="account-gate.js?v=1"></script>
     <script src="plans.js?v=5"></script>
     <script src="plan-access.js?v=1"></script>
-    <script src="finance-helpers.js?v=6"></script>
-    <script src="season-review-helpers.js?v=7"></script>
-    <script src="season-review.js?v=8"></script>
+    <script src="finance-helpers.js?v=11"></script>
+    <script src="season-review-helpers.js?v=8"></script>
+    <script src="season-review.js?v=9"></script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }</script>
     <script src="nav-scroll.js?v=1"></script>
 </body>

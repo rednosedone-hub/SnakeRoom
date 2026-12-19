@@ -600,7 +600,7 @@ function renderDashboard() {
         return;
     }
 
-    list.innerHTML = window.getSnakesDueOrComingUp(activeSnakes).map(status => {
+    function renderFeedingRow(status) {
         const snake = status.snake;
         const lastFed = status.daysSinceFed === null ? "No feeding record" : describeDaysAgo(status.daysSinceFed);
         const tagClass = status.state === "due" ? "is-due" : "is-soon";
@@ -621,7 +621,25 @@ function renderDashboard() {
                 <span>${lastFed} <span class="feed-due-tag ${tagClass}">${escapeHtml(describeDueTag(status))}</span>${snoozeNote}${snoozeButton}</span>
             </div>
         `;
-    }).join("");
+    }
+
+    const groups = window.groupFeedingItems(
+        window.getSnakesDueOrComingUp(activeSnakes),
+        status => status.snake.feederSize,
+        status => status.state
+    );
+    list.innerHTML = groups.map(group => `
+        <details class="feeding-task-group">
+            <summary>
+                <strong>${escapeHtml(group.size)}</strong>
+                <span>${group.items.length} snake${group.items.length === 1 ? "" : "s"} ·
+                    ${group.bucket === "due" ? "Due now" : "Coming up"}</span>
+            </summary>
+            <div class="feeding-task-group-body">
+                ${group.items.map(renderFeedingRow).join("")}
+            </div>
+        </details>
+    `).join("");
 }
 
 renderDashboard();

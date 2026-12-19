@@ -19,6 +19,19 @@ vm.runInContext(
 
 const feeding = context.window;
 
+test("feeding groups preserve size, feeding mode and schedule bucket", () => {
+    const items = [
+        { size: "Small Rat", state: "due" },
+        { size: "small rat", state: "due" },
+        { size: "Small Rat (F/T)", state: "due" },
+        { size: "Small Rat", state: "soon" },
+        { size: "", state: "due" }
+    ];
+    const groups = feeding.groupFeedingItems(items, item => item.size, item => item.state);
+    assert.deepEqual(Array.from(groups, group => group.items.length), [2, 1, 1, 1]);
+    assert.equal(groups[3].size, "No feeder size");
+});
+
 test("feeding dates count calendar days across daylight-saving changes", () => {
     const { execFileSync } = require("node:child_process");
     const script = `

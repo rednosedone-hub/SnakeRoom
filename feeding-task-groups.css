@@ -1,0 +1,43 @@
+.feeding-task-group {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--goldenrod-color);
+    border-radius: 8px;
+    background: var(--background-color);
+    color: #e6d986;
+}
+
+.feeding-task-group > summary {
+    padding: 14px;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+.feeding-task-group > summary strong {
+    color: var(--gold-color);
+    margin-right: 12px;
+}
+
+.feeding-task-group-body {
+    padding: 0 14px 14px;
+    display: grid;
+    gap: 10px;
+}
+
+.feeding-group-members {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.feeding-group-members li {
+    padding: 5px 0;
+}
+
+.feeding-group-members span {
+    margin-left: 10px;
+    color: #e6d986;
+}
+
+.calendar-feeding-group .small-link-button {
+    justify-self: start;
+}

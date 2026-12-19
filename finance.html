@@ -95,6 +95,12 @@
                     </div>
                 </div>
 
+                <div class="fin-toolbar">
+                    <label class="fin-inline-field"><span>CSV export</span><select id="financeCsvType"></select></label>
+                    <button type="button" class="secondary-button" id="financeCsvExport">Download CSV</button>
+                    <span class="empty-message">Uses the selected period.</span>
+                </div>
+
                 <div class="fin-kpi-grid">
                     <div class="fin-kpi">
                         <span class="fin-kpi-label">Money in</span>
@@ -493,6 +499,11 @@
                         <input type="text" id="expenseNoteInput" placeholder="Optional note">
                     </label>
 
+                    <label class="form-field">
+                        <span>Clutch (optional)</span>
+                        <select id="expenseClutchInput"><option value="">Shared / unassigned</option></select>
+                    </label>
+
                     <div class="form-field fin-form-actions">
                         <span>&nbsp;</span>
                         <button type="submit" class="main-button">Add Cost</button>
@@ -507,6 +518,7 @@
                                 <th>Category</th>
                                 <th>Paid to</th>
                                 <th>Note</th>
+                                <th>Clutch</th>
                                 <th class="fin-amount-cell">Amount</th>
                                 <th></th>
                             </tr>
@@ -586,10 +598,11 @@
     <script src="account-gate.js?v=1"></script>
     <script src="plans.js?v=5"></script>
     <script src="plan-access.js?v=1"></script>
-    <script src="finance-helpers.js?v=10"></script>
-    <script src="feeding-rules.js?v=3"></script>
+    <script src="finance-helpers.js?v=11"></script>
+    <script src="feeding-rules.js?v=4"></script>
     <script src="sales-helpers.js?v=5"></script>
-    <script src="finance.js?v=13"></script>
+    <script src="finance-csv.js?v=1"></script>
+    <script src="finance.js?v=15"></script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }</script>
     <script src="nav-scroll.js?v=1"></script>
 </body>

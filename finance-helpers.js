@@ -268,6 +268,7 @@
                 vendor: String(expense.vendor || ""),
                 amount: toMoney(expense.amount),
                 note: String(expense.note || ""),
+                clutchId: String(expense.clutchId || ""),
                 // Shipping and tax are paid to the courier and the tax office,
                 // not for the feeders themselves, so a frozen order keeps them
                 // as their own lines inside the one amount paid.
@@ -291,6 +292,7 @@
             vendor: String(expense.vendor || "").trim(),
             amount: toMoney(expense.amount),
             note: String(expense.note || "").trim(),
+            clutchId: String(expense.clutchId || "").trim(),
             shipping: toMoney(expense.shipping),
             tax: toMoney(expense.tax),
             feederType: normalizeFeederType(expense.feederType),

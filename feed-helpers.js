@@ -293,6 +293,20 @@ function getTodayText() {
     return `${year}-${month}-${day}`;
 }
 
+// Keep feeding modes and schedule buckets separate, even for the same size.
+function groupFeedingItems(items, sizeOf, bucketOf = () => "") {
+    const groups = new Map();
+    for (const item of items || []) {
+        const size = String(sizeOf(item) || "").trim() || "No feeder size";
+        const bucket = String(bucketOf(item) || "");
+        const key = JSON.stringify([size.toLowerCase(), bucket]);
+        if (!groups.has(key)) groups.set(key, { size, bucket, items: [] });
+        groups.get(key).items.push(item);
+    }
+    return [...groups.values()];
+}
+
+window.groupFeedingItems = groupFeedingItems;
 window.FEEDING_REFUSAL_REASONS = FEEDING_REFUSAL_REASONS;
 window.getSuggestedFeederSize = getSuggestedFeederSize;
 window.FEEDING_LEAD_DAYS = FEEDING_LEAD_DAYS;

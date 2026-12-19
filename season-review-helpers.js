@@ -202,7 +202,24 @@
     }
 
 
-    function summarizeClutch(clutch, snakes) {
+    function clutchFinancials(clutch, hatchlings, options) {
+        const finance = window.SnakeFinance;
+        if (options.includeMoney === false || !finance) return null;
+        const expenses = (options.expenses || []).filter(expense =>
+            text(expense.clutchId) && text(expense.clutchId) === text(clutch.id)
+            && String(expense.category).toLowerCase() !== "feeders");
+        const directCosts = roundMoney(expenses.reduce((sum, expense) => sum + (Number(expense.amount) || 0), 0));
+        const feeding = finance.getFeederUsage(hatchlings, options.feederPrices || {});
+        return {
+            directCosts,
+            expenseCount: expenses.length,
+            feedEstimate: roundMoney(feeding.total),
+            unpricedFeedings: feeding.unpricedFeedings + feeding.unrecordedSizeFeedings,
+            feedingCount: feeding.acceptedFeedings
+        };
+    }
+
+    function summarizeClutch(clutch, snakes, options = {}) {
         const hatchlings = hatchlingsOf(clutch, snakes);
         const counts = { retained: 0, forSale: 0, growing: 0, sold: 0, lost: 0 };
         let revenue = 0;
@@ -239,10 +256,18 @@
         // a link to that animal without matching names by hand.
         const female = findSnake(snakes, clutch.femaleSnakeId || clutch.femaleIndex);
         const male = findSnake(snakes, clutch.maleSnakeId || clutch.maleIndex);
+        const financials = clutchFinancials(clutch, hatchlings, options);
+        if (financials) {
+            financials.estimatedMargin = financials.expenseCount || financials.feedingCount || saleCount
+                ? roundMoney(revenue - financials.directCosts - financials.feedEstimate) : null;
+        }
 
         return {
             id: text(clutch.id),
             clutchToken: text(clutch.clutchToken),
+            historical: Boolean(clutch.historical),
+            eggCountKnown: Number(clutch.eggCount) > 0,
+            financials,
             pair: pairLabel(clutch, snakes),
             femaleId: text(female && female.id) || text(clutch.femaleSnakeId),
             maleId: text(male && male.id) || text(clutch.maleSnakeId),
@@ -345,7 +370,7 @@
             : listedYears;
         const rows = clutches
             .filter(clutch => clutchYear(clutch) === year)
-            .map(clutch => summarizeClutch(clutch, snakes))
+            .map(clutch => summarizeClutch(clutch, snakes, options))
             .sort((left, right) =>
                 String(right.laidDate || right.hatchedDate).localeCompare(String(left.laidDate || left.hatchedDate))
             );
@@ -356,6 +381,8 @@
             waiting: rows.filter(row => !row.isHatched).length,
             eggs: 0,
             completedEggs: 0,
+            hatchedFromKnownEggs: 0,
+            unknownEggClutches: rows.filter(row => !row.eggCountKnown).length,
             hatched: 0,
             unhatched: 0,
             counts,
@@ -372,8 +399,9 @@
             totals.saleCount += row.saleCount;
             totals.soldWithoutPrice += row.soldWithoutPrice;
 
-            if (row.isHatched) {
+            if (row.isHatched && row.eggCountKnown) {
                 totals.completedEggs += row.eggs;
+                totals.hatchedFromKnownEggs += row.hatched;
             }
 
             Object.keys(counts).forEach(key => {
@@ -383,7 +411,7 @@
 
         totals.revenue = roundMoney(totals.revenue);
         totals.hatchRate = totals.completedEggs > 0
-            ? roundPercent((totals.hatched / totals.completedEggs) * 100)
+            ? roundPercent((totals.hatchedFromKnownEggs / totals.completedEggs) * 100)
             : null;
 
         const kept = rows
@@ -432,6 +460,9 @@
         const money = result.money;
         const counts = totals.counts;
         const live = result.liveHatchlings;
+        const hatchHeadline = totals.unknownEggClutches
+            ? `${plural(totals.hatched, "hatchling")} recorded in ${result.year}.`
+            : `${plural(totals.hatched, "hatchling")} from ${plural(totals.eggs, "egg")} in ${result.year}.`;
         const priceNote = totals.soldWithoutPrice > 0
             ? ` ${plural(totals.soldWithoutPrice, "sold animal")} ${totals.soldWithoutPrice === 1 ? "has" : "have"} no sale price recorded, so the sales figure is low.`
             : "";
@@ -447,7 +478,7 @@
         if (!money) {
             return {
                 tone: "breeding",
-                headline: `${plural(totals.hatched, "hatchling")} from ${plural(totals.eggs, "egg")} in ${result.year}.`,
+                headline: hatchHeadline,
                 detail: `${counts.retained > 0 ? `${plural(counts.retained, "animal")} kept back` : "Nothing marked Holdback or Breeder yet"}${counts.sold > 0 ? `, ${plural(counts.sold, "sale")}` : ""}. Money is left out because the money tools are not on this plan.`
             };
         }
@@ -457,7 +488,7 @@
         if (money.revenueCount + money.spendCount === 0) {
             return {
                 tone: "empty",
-                headline: `${plural(totals.hatched, "hatchling")} from ${plural(totals.eggs, "egg")} in ${result.year}.`,
+                headline: hatchHeadline,
                 detail: `${counts.retained > 0
                     ? `${plural(counts.retained, "animal")} ${counts.retained === 1 ? "is" : "are"} marked Holdback or Breeder.`
                     : "Nothing is marked Holdback or Breeder yet."} No money is recorded for ${result.year}, so there is no cash result to report yet.${priceNote}`
@@ -518,6 +549,7 @@
         summarizeClutch,
         listYears,
         review,
+        clutchFinancials,
         verdict
     };
 })();

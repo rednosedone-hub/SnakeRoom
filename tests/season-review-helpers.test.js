@@ -22,6 +22,42 @@ vm.createContext(context);
 
 const season = context.window.SeasonReview;
 
+test("clutch margins use linked costs and offspring feed estimates without counting feeder orders twice", () => {
+    const result = season.review({
+        year: 2026,
+        snakes: [{ id: "h1", clutchId: "2026-01", status: "Sold", salePrice: 300,
+            feedingHistory: [{ feederSize: "Small Rat", feederPrice: 4 },
+                { feederSize: "Small Rat", result: "Refused" }] }],
+        clutches: [{ id: "2026-01", hatchedDate: "2026-06-01", historical: true }],
+        expenses: [
+            { clutchId: "2026-01", category: "Vet", amount: 20 },
+            { clutchId: "2026-01", category: "Feeders", amount: 100 },
+            { clutchId: "2026-02", category: "Other", amount: 50 }
+        ],
+        feederPrices: {}
+    });
+    const clutch = result.clutches[0];
+    assert.equal(clutch.historical, true);
+    assert.equal(clutch.eggCountKnown, false);
+    assert.equal(clutch.financials.directCosts, 20);
+    assert.equal(clutch.financials.feedEstimate, 4);
+    assert.equal(clutch.financials.estimatedMargin, 276);
+    assert.equal(result.totals.hatchRate, null);
+});
+
+test("historical clutches with unknown eggs do not distort the known-egg hatch rate", () => {
+    const result = season.review({
+        year: 2026, includeMoney: false,
+        clutches: [
+            { id: "a", hatchedDate: "2026-06-01", eggCount: 5, hatchlingCount: 4 },
+            { id: "b", hatchedDate: "2026-07-01", hatchlingCount: 5, historical: true }
+        ]
+    });
+    assert.equal(result.totals.hatched, 9);
+    assert.equal(result.totals.hatchRate, 80);
+    assert.equal(result.clutches[0].financials, null);
+});
+
 function hatchling(overrides = {}) {
     return {
         id: "h",

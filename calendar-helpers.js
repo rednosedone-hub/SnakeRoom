@@ -191,6 +191,8 @@
                     date: options.today,
                     type: "feeding",
                     title: `Feed ${label}`,
+                    feederSize: size,
+                    snakeHref: snakeHref(snake),
                     detail: `${size || "No feeder size set"} · overdue ${overdueDays} day${overdueDays === 1 ? "" : "s"}`,
                     href: "feeding-session.html",
                     overdue: true
@@ -207,6 +209,8 @@
                         date: due,
                         type: "feeding",
                         title: `Feed ${label}`,
+                        feederSize: size,
+                        snakeHref: snakeHref(snake),
                         detail: size || "No feeder size set",
                         href: "feeding-session.html"
                     });

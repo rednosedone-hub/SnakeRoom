@@ -932,6 +932,14 @@
         ).join("");
     }
 
+    function expenseClutchOptions(selected = "") {
+        const clutches = window.SnakeData.readStorageArray("clutches", []);
+        return '<option value="">Shared / unassigned</option>' + clutches
+            .filter(clutch => clutch && clutch.id)
+            .map(clutch => `<option value="${escapeHtml(clutch.id)}" ${clutch.id === selected ? "selected" : ""}>${escapeHtml(clutch.id)}</option>`)
+            .join("");
+    }
+
     function renderExpenses() {
         const rows = expenses
             .filter(expense => expense.category !== "Feeders")
@@ -943,6 +951,7 @@
                 <td>${escapeHtml(expense.category)}</td>
                 <td>${escapeHtml(expense.vendor || "—")}</td>
                 <td>${escapeHtml(expense.note || "—")}</td>
+                <td><select aria-label="Assign clutch" data-expense-clutch="${escapeHtml(expense.id)}">${expenseClutchOptions(expense.clutchId)}</select></td>
                 <td class="fin-amount-cell">${formatMoney(expense.amount)}</td>
                 <td class="fin-row-action">
                     <button type="button" class="fin-delete-button" data-delete-expense="${escapeHtml(expense.id)}"
@@ -1002,6 +1011,7 @@
             category: $("expenseCategoryInput").value,
             vendor: $("expenseVendorInput").value,
             amount,
+            clutchId: $("expenseClutchInput").value,
             note: $("expenseNoteInput").value
         });
 
@@ -1010,6 +1020,7 @@
         $("expenseVendorInput").value = "";
         $("expenseAmountInput").value = "";
         $("expenseNoteInput").value = "";
+        $("expenseClutchInput").value = "";
         setStatus("finReport", "Cost added.");
     }
 
@@ -1354,6 +1365,24 @@
         });
     }
 
+    function setupCsvExport() {
+        const csv = window.FinanceCsv;
+        const select = $("financeCsvType");
+        const button = $("financeCsvExport");
+        if (!csv || !select || !button) return;
+        for (const [id, label] of Object.entries(csv.TYPES)) select.add(new Option(label, id));
+        button.onclick = () => {
+            const rows = csv.selectEvents(getPeriodEvents(), select.value);
+            const blob = new Blob(["\uFEFF", csv.toCsv(rows, settings.currency)], { type: "text/csv;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `snake-room-${select.value}-${state.year || "all-time"}.csv`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+    }
+
     function bindEvents() {
         const tabRow = $("finTabRow");
 
@@ -1412,6 +1441,17 @@
         $("holdGraceForm").addEventListener("submit", saveHoldGraceSetting);
         $("feederOrderForm").addEventListener("submit", saveFeederOrder);
         $("expenseForm").addEventListener("submit", saveExpense);
+        $("finExpensesBody").addEventListener("change", event => {
+            const select = event.target.closest("[data-expense-clutch]");
+            if (!select) return;
+            const updated = F.getExpenses();
+            const expense = updated.find(item => item.id === select.dataset.expenseClutch);
+            if (!expense) return;
+            expense.clutchId = select.value;
+            F.saveExpenses(updated);
+            loadAll();
+            setStatus("finReport", "Clutch assignment saved.");
+        });
         $("expoForm").addEventListener("submit", saveExpoFromForm);
         $("expoCancelButton").addEventListener("click", resetExpoForm);
 
@@ -1485,6 +1525,8 @@
         loadAll();
         renderCurrencyOptions();
         renderExpenseCategoryOptions();
+        setupCsvExport();
+        $("expenseClutchInput").innerHTML = expenseClutchOptions();
         initDates();
         renderFeederPrices();
         renderAll();

@@ -13,7 +13,8 @@
         { size: "Rat Fuzzy", min: 13, max: 19 },
         { size: "Rat Pup", min: 20, max: 29 },
         { size: "Weaned Rat", min: 30, max: 49 },
-        { size: "Small Rat", min: 50, max: 89 },
+        { size: "Small Rat", min: 50, max: 78 },
+        { size: "Small+ Rat", min: 79, max: 89 },
         { size: "Medium Rat", min: 90, max: 139 }
     ];
 
@@ -34,7 +35,9 @@
     }
 
     function saveSettings(settings) {
-        root.localStorage.setItem(KEY, JSON.stringify(settings));
+        let previous = {};
+        try { previous = JSON.parse(root.localStorage.getItem(KEY) || "{}") || {}; } catch {}
+        root.localStorage.setItem(KEY, JSON.stringify({ ...previous, ...settings }));
     }
 
     function getConfiguredSizes(settings = readSettings()) {

@@ -13,7 +13,7 @@
         return;
     }
 
-    const state = { year: "" };
+    const state = { year: "", compareYear: "" };
 
     const data = {
         snakes: [],
@@ -140,10 +140,13 @@
             totals.hatchRate === null ? "" : `${totals.hatchRate}% of completed eggs`,
             totals.waiting > 0 ? `${totals.waiting} clutch${totals.waiting === 1 ? "" : "es"} still incubating` : ""
         ].filter(Boolean);
-        const hatchNote = hatchBits.length > 0 ? hatchBits.join(" \u00b7 ") : "No hatched clutch yet";
+        const hatchNote = hatchBits.length > 0 ? hatchBits.join(" \u00b7 ")
+            : totals.unknownEggClutches ? "Egg counts unavailable" : "No hatched clutch yet";
         const kpis = [
             { label: "Clutches", value: String(totals.clutches), note: `${totals.waiting} still incubating` },
-            { label: "Eggs", value: String(totals.eggs), note: totals.unhatched > 0 ? `${totals.unhatched} did not hatch` : "No unhatched eggs" },
+            { label: "Eggs", value: totals.unknownEggClutches && !totals.eggs ? "—" : String(totals.eggs),
+                note: totals.unknownEggClutches ? `Counts missing for ${totals.unknownEggClutches} clutch(es)`
+                    : totals.unhatched > 0 ? `${totals.unhatched} did not hatch` : "No unhatched eggs" },
             { label: "Hatchlings", value: String(totals.hatched), note: hatchNote },
             {
                 label: "Kept back",
@@ -180,9 +183,12 @@
             return;
         }
 
+        const targets = { Clutches: "seasonClutches", Eggs: "seasonClutches", Hatchlings: "seasonOffspring",
+            "Kept back": "seasonKept", "Still in the room": "seasonDispositionSection",
+            Sold: "seasonOffspring", "Cash this year": "seasonMoneySection" };
         element.innerHTML = kpis.map(kpi => `
             <div class="fin-kpi">
-                <span class="fin-kpi-label">${escapeHtml(kpi.label)}</span>
+                <a class="fin-kpi-label" href="#${targets[kpi.label]}" data-open-section="${targets[kpi.label]}">${escapeHtml(kpi.label)}</a>
                 <strong class="fin-kpi-value">${escapeHtml(kpi.value)}</strong>
                 <span class="fin-kpi-note">${escapeHtml(kpi.note)}</span>
             </div>
@@ -204,11 +210,16 @@
 
             return `
                 <tr>
-                    <td><strong>${escapeHtml(clutch.id || "Clutch")}</strong></td>
+                    <td>
+                        <a href="breedingOutcomes.html#clutch-${encodeURIComponent(clutch.id)}">${escapeHtml(clutch.id || "Clutch")}</a>
+                        <label><input type="checkbox" data-historical-clutch="${escapeHtml(clutch.id)}" ${clutch.historical ? "checked" : ""}> Historical</label>
+                        <details><summary>Hatchlings</summary>${clutch.hatchlings.map(s => snakeLink(s.id, s.name)).join(" · ") || "None recorded"}</details>
+                        <details><summary>Hatchlings</summary>${clutch.hatchlings.map(s => snakeLink(s.id, s.name)).join(" · ") || "None recorded"}</details>
+                    </td>
                     <td>${clutchPair(clutch)}</td>
                     <td>${formatDate(clutch.laidDate, true)}</td>
                     <td>${hatched}</td>
-                    <td class="fin-amount-cell">${clutch.eggs}</td>
+                    <td class="fin-amount-cell">${clutch.eggCountKnown ? clutch.eggs : "Unknown"}</td>
                     <td class="fin-amount-cell">${clutch.isHatched ? clutch.hatched : "—"}</td>
                     <td class="fin-amount-cell">${clutch.counts.retained}</td>
                     <td class="fin-amount-cell">${clutch.counts.sold}</td>
@@ -234,11 +245,13 @@
                 return `
                     <div class="season-clutch-card">
                         <div class="season-clutch-card-head">
-                            <strong>${escapeHtml(clutch.id || "Clutch")}</strong>
+                            <a href="breedingOutcomes.html#clutch-${encodeURIComponent(clutch.id)}">${escapeHtml(clutch.id || "Clutch")}</a>
                             <span>${clutchPair(clutch)}</span>
                         </div>
                         <p>${dates}</p>
                         <p>${counts}</p>
+                        <label><input type="checkbox" data-historical-clutch="${escapeHtml(clutch.id)}" ${clutch.historical ? "checked" : ""}> Historical</label>
+                        <details><summary>Hatchlings</summary>${clutch.hatchlings.map(s => snakeLink(s.id, s.name)).join(" · ") || "None recorded"}</details>
                         ${clutch.revenue > 0 ? `<p class="season-clutch-card-sales">${formatMoney(clutch.revenue)} in sales</p>` : ""}
                     </div>
                 `;
@@ -277,6 +290,10 @@
         }
 
         element.innerHTML = items.join("");
+        const offspring = $("seasonOffspringList");
+        if (offspring) offspring.innerHTML = result.clutches.flatMap(clutch => clutch.hatchlings.map(s =>
+            `<p>${snakeLink(s.id, s.name)} · ${escapeHtml(s.status)} · ${escapeHtml(clutch.id)}</p>`
+        )).join("") || "<p>No hatchlings recorded.</p>";
 
         if (empty) {
             empty.hidden = result.totals.hatched > 0;
@@ -309,6 +326,37 @@
 
     function canUseMoney() {
         return !window.SnakePlans || window.SnakePlans.allows("finance");
+    }
+
+    function renderComparison(result) {
+        const select = $("comparisonYear");
+        const body = $("comparisonBody");
+        if (!select || !body) return;
+        const years = [...new Set([...result.years, result.year - 1])]
+            .filter(year => year !== result.year).sort((a, b) => b - a);
+        if (!years.includes(Number(state.compareYear))) state.compareYear = String(result.year - 1);
+        select.innerHTML = years.map(year => `<option value="${year}">${year} season</option>`).join("");
+        select.value = state.compareYear;
+        const other = R.review({ snakes: data.snakes, clutches: data.clutches, expenses: data.expenses,
+            expos: data.expos, feederPrices: data.settings.feederPrices, year: state.compareYear,
+            includeMoney: canUseMoney() });
+        $("comparisonSelected").textContent = String(result.year);
+        $("comparisonOther").textContent = String(other.year);
+        const rows = [
+            ["Clutches", result.totals.clutches, other.totals.clutches],
+            ["Eggs recorded", result.totals.eggs, other.totals.eggs],
+            ["Hatchlings", result.totals.hatched, other.totals.hatched],
+            ["Hatch rate", result.totals.hatchRate === null ? "—" : result.totals.hatchRate + "%",
+                other.totals.hatchRate === null ? "—" : other.totals.hatchRate + "%"],
+            ["Kept back", result.totals.counts.retained, other.totals.counts.retained],
+            ["Sold", result.totals.counts.sold, other.totals.counts.sold]
+        ];
+        if (result.money && other.money) rows.push(
+            ["Cash in", formatMoney(result.money.revenue), formatMoney(other.money.revenue)],
+            ["Cash out", formatMoney(result.money.spend), formatMoney(other.money.spend)],
+            ["Cash net", formatMoney(result.money.net), formatMoney(other.money.net)]
+        );
+        body.innerHTML = rows.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value)}</td>`).join("")}</tr>`).join("");
     }
 
     function renderMoney(result) {
@@ -347,6 +395,14 @@
         const breakEven = $("seasonBreakEven");
         const breakEvenNote = $("seasonBreakEvenNote");
         const rows = money.rows.filter(row => row.in > 0 || row.out > 0);
+        const clutchBody = $("clutchFinancialBody");
+        if (clutchBody) clutchBody.innerHTML = result.clutches.map(clutch => {
+            const f = clutch.financials;
+            return `<tr><td>${escapeHtml(clutch.id)}</td><td>${formatMoney(clutch.revenue)}</td>
+                <td>${f && f.expenseCount ? formatMoney(f.directCosts) : "—"}</td>
+                <td>${f && f.feedingCount ? formatMoney(f.feedEstimate) + (f.unpricedFeedings ? " *" : "") : "—"}</td>
+                <td>${f && f.estimatedMargin !== null ? formatMoney(f.estimatedMargin) : "—"}</td></tr>`;
+        }).join("");
 
         if (kpiGrid) {
             kpiGrid.innerHTML = [
@@ -418,6 +474,7 @@
         renderClutches(result);
         renderDisposition(result);
         renderKept(result);
+        renderComparison(result);
         renderMoney(result);
     }
 
@@ -436,6 +493,26 @@
         if (select) {
             select.addEventListener("change", event => setYear(event.target.value));
         }
+        $("comparisonYear")?.addEventListener("change", event => {
+            state.compareYear = event.target.value;
+            render();
+        });
+        $("seasonClutches")?.addEventListener("change", event => {
+            const input = event.target.closest("[data-historical-clutch]");
+            if (!input) return;
+            const clutches = window.SnakeData.readStorageArray("clutches", []);
+            const clutch = clutches.find(item => String(item.id) === input.dataset.historicalClutch);
+            if (!clutch) return;
+            clutch.historical = input.checked;
+            window.SnakeData.saveStorageArray("clutches", clutches);
+            data.clutches = clutches;
+            render();
+        });
+        $("seasonKpis")?.addEventListener("click", event => {
+            const link = event.target.closest("[data-open-section]");
+            const target = link && $(link.dataset.openSection);
+            if (target && target.tagName === "DETAILS") target.open = true;
+        });
 
         render();
     }

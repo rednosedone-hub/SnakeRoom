@@ -772,6 +772,10 @@ function renderPhotoGallery() {
                     ${state.cloud ? "" : `<span class="photo-gallery-badge is-local">Device only</span>`}
                 </div>
                 <span class="photo-date">${added}</span>
+                <label class="form-field"><span>Photo taken on</span>
+                    <input type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(photo.takenAt || "") ? photo.takenAt : ""}"
+                        onchange="setPhotoTakenDate(${index}, this.value)">
+                </label>
                 <div class="photo-thumb-actions">
                     ${shareAction}
                     ${isMain ? "" : `<button type="button" class="gene-action-button" onclick="makePhotoMain(${index})">Make Main</button>`}
@@ -795,12 +799,16 @@ function seedPhotosFromSnake(snake) {
     if (Array.isArray(snake.photos)) {
         currentPhotos = snake.photos
             .filter(photo => photo && photo.url)
-            .map(photo => ({ url: photo.url, addedAt: photo.addedAt || null }));
+            .map(photo => ({ url: photo.url, addedAt: photo.addedAt || null, takenAt: photo.takenAt || null }));
         return;
     }
 
     // Older records keep a single image string. Treat it as the main photo.
     currentPhotos = snake.image ? [{ url: snake.image, addedAt: null }] : [];
+}
+
+function setPhotoTakenDate(index, value) {
+    if (currentPhotos[index]) currentPhotos[index].takenAt = value || null;
 }
 
 function makePhotoMain(index) {
@@ -3936,7 +3944,7 @@ async function saveSnakeFromPage() {
     if (savedPhotos.length === 0) {
         savedPhotos = imageValue ? [{ url: imageValue, addedAt: null }] : [];
     } else if (imageValue && imageValue !== savedPhotos[0].url) {
-        savedPhotos[0] = { url: imageValue, addedAt: savedPhotos[0].addedAt || null };
+        savedPhotos[0] = { ...savedPhotos[0], url: imageValue };
     }
 
     snake.photos = savedPhotos;

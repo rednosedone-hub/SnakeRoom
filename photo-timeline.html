@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Snake Room - Hatchling Photo Timeline</title>
+    <link rel="stylesheet" href="style.css?v=105">
+    <link rel="stylesheet" href="photo-timeline.css?v=1">
+</head>
+<body>
+    <main class="page-container">
+        <h1>Hatchling Photo Timeline</h1>
+        <div class="button-row">
+            <a class="main-button" href="index.html">Home</a>
+            <a class="main-button" href="hatchling-record.html">Hatchling Record</a>
+            <a class="main-button" href="season-review.html">Season Review</a>
+        </div>
+        <section class="form-section">
+            <h2>Compare hatchlings</h2>
+            <p>Compare photos over time. Dates marked Added are upload dates. Set the photo's taken date in the snake record for a more accurate timeline.</p>
+            <div class="form-grid">
+                <label class="form-field"><span>Hatchling</span><select id="timelineFirst"></select></label>
+                <label class="form-field"><span>Compare with</span><select id="timelineSecond"></select></label>
+            </div>
+            <div class="photo-timeline-columns" id="timelineColumns"></div>
+            <p class="empty-message">Appearance can change with age and lighting. Photos alone cannot confirm a hidden morph.</p>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="data-helpers.js?v=8"></script>
+    <script src="backup-helpers.js?v=1"></script>
+    <script src="cloud-sync.js?v=23"></script>
+    <script src="plans.js?v=5"></script>
+    <script src="plan-access.js?v=1"></script>
+    <script src="auto-sync.js?v=10"></script>
+    <script src="account-gate.js?v=1"></script>
+    <script src="geneCatalog.js?v=9"></script>
+    <script src="alleleCatalog.js?v=2"></script>
+    <script src="geneCombinations.js?v=2"></script>
+    <script src="geneAliases.js?v=2"></script>
+    <script src="genes.js?v=15"></script>
+    <script src="photo-timeline.js?v=1"></script>
+    <script src="photo-timeline-page.js?v=1"></script>
+</body>
+</html>

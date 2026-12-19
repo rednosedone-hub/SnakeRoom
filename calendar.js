@@ -138,6 +138,72 @@
         </span>`;
     }
 
+    function displayTasks(tasks) {
+        const feeding = tasks.filter(task => task.type === "feeding");
+        const groups = window.groupFeedingItems(feeding, task => task.feederSize,
+            task => task.overdue ? "overdue" : "");
+        const byTask = new Map();
+        groups.forEach(group => group.items.forEach(task => byTask.set(task, group)));
+        const shown = new Set();
+        const result = [];
+        for (const task of tasks) {
+            const group = byTask.get(task);
+            if (!group) result.push({ task });
+            else if (!shown.has(group)) {
+                shown.add(group);
+                result.push({ group });
+            }
+        }
+        return result;
+    }
+
+    function groupTitle(group) {
+        return `${group.items.length} feeding${group.items.length === 1 ? "" : "s"} · ${group.size}`;
+    }
+
+    function displayChip(item) {
+        return item.task ? taskChip(item.task) : taskChip({
+            type: "feeding", title: groupTitle(item.group), overdue: item.group.bucket === "overdue"
+        });
+    }
+
+    function displayDayTask(item) {
+        if (item.group) {
+            const group = item.group;
+            return `
+                <li class="calendar-feeding-group">
+                    <details class="feeding-task-group">
+                        <summary><strong>${escapeHtml(groupTitle(group))}</strong>
+                            ${group.bucket === "overdue" ? '<span class="calendar-task-overdue">Overdue</span>' : ""}
+                        </summary>
+                        <div class="feeding-task-group-body">
+                            <ul class="feeding-group-members">
+                                ${group.items.map(task => `<li>
+                                    <a href="${escapeHtml(task.snakeHref || task.href)}">${escapeHtml(task.title)}</a>
+                                    ${task.detail ? `<span>${escapeHtml(task.detail)}</span>` : ""}
+                                </li>`).join("")}
+                            </ul>
+                            <a class="small-link-button" href="scan-session.html?mode=feed">Scan to Feed</a>
+                            <a class="small-link-button" href="feeding-session.html">Feeding Session</a>
+                        </div>
+                    </details>
+                </li>`;
+        }
+        const task = item.task;
+        return `
+            <li class="calendar-task is-${escapeHtml(task.type)}${task.overdue ? " is-overdue" : ""}">
+                <div class="calendar-task-body">
+                    <span class="calendar-task-type">${escapeHtml(taskTypeLabel(task.type))}</span>
+                    <strong>${escapeHtml(task.title)}</strong>
+                    ${task.detail ? `<span class="calendar-task-detail">${escapeHtml(task.detail)}</span>` : ""}
+                    ${task.overdue ? '<span class="calendar-task-overdue">Overdue</span>' : ""}
+                </div>
+                ${task.eventId
+                    ? `<button type="button" class="small-link-button" data-event-remove="${escapeHtml(task.eventId)}">Remove</button>`
+                    : (task.href ? `<a class="small-link-button" href="${escapeHtml(task.href)}">Open</a>` : "")}
+            </li>`;
+    }
+
     function renderSummary() {
         const summary = C.summarizeTasks(state.summaryTasks, today);
 
@@ -153,8 +219,9 @@
 
         elements.grid.innerHTML = grid.map(day => {
             const tasks = state.grouped.get(day.date) || [];
-            const visible = tasks.slice(0, 2);
-            const more = tasks.length - visible.length;
+            const display = displayTasks(tasks);
+            const visible = display.slice(0, 2);
+            const more = display.length - visible.length;
             const classes = [
                 "calendar-day",
                 day.inMonth ? "" : "is-outside",
@@ -168,7 +235,7 @@
                     aria-label="${escapeHtml(formatLongDate(day.date))}${tasks.length ? `, ${tasks.length} task${tasks.length === 1 ? "" : "s"}` : ""}">
                     <span class="calendar-day-number">${day.day}</span>
                     <span class="calendar-day-tasks">
-                        ${visible.map(taskChip).join("")}
+                        ${visible.map(displayChip).join("")}
                         ${more > 0 ? `<span class="calendar-more">+${more} more</span>` : ""}
                     </span>
                 </button>
@@ -182,19 +249,7 @@
         elements.dayTitle.textContent = formatLongDate(state.selected);
         elements.dayEmpty.hidden = tasks.length > 0;
 
-        elements.dayList.innerHTML = tasks.map(task => `
-            <li class="calendar-task is-${escapeHtml(task.type)}${task.overdue ? " is-overdue" : ""}">
-                <div class="calendar-task-body">
-                    <span class="calendar-task-type">${escapeHtml(taskTypeLabel(task.type))}</span>
-                    <strong>${escapeHtml(task.title)}</strong>
-                    ${task.detail ? `<span class="calendar-task-detail">${escapeHtml(task.detail)}</span>` : ""}
-                    ${task.overdue ? `<span class="calendar-task-overdue">Overdue</span>` : ""}
-                </div>
-                ${task.eventId
-                    ? `<button type="button" class="small-link-button" data-event-remove="${escapeHtml(task.eventId)}">Remove</button>`
-                    : (task.href ? `<a class="small-link-button" href="${escapeHtml(task.href)}">Open</a>` : "")}
-            </li>
-        `).join("");
+        elements.dayList.innerHTML = displayTasks(tasks).map(displayDayTask).join("");
     }
 
     function renderAll() {

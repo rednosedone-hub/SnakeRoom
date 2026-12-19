@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Snake Room - Supplier Comparison</title>
+    <link rel="stylesheet" href="style.css?v=105">
+</head>
+<body data-required-feature="finance">
+    <main class="page-container">
+        <h1>Supplier Comparison</h1>
+        <div class="button-row">
+            <a class="main-button" href="index.html">Home</a>
+            <a class="main-button" href="feeders.html">Feeders</a>
+            <a class="main-button" href="feeding-rules.html">Feeding Rules</a>
+        </div>
+        <section class="form-section">
+            <h2>Supplier quotes</h2>
+            <p>Compare unit prices and weight ranges using your Finance currency. Prices exclude shipping and tax.</p>
+            <form class="form-grid" id="quoteForm">
+                <label class="form-field"><span>Supplier</span><input id="quoteSupplier" required></label>
+                <label class="form-field"><span>Feeder size</span><input id="quoteSize" placeholder="Small+ Rat" required></label>
+                <label class="form-field"><span>Minimum grams</span><input id="quoteMin" type="number" min="0.1" step="0.1" required></label>
+                <label class="form-field"><span>Maximum grams</span><input id="quoteMax" type="number" min="0.1" step="0.1" required></label>
+                <label class="form-field"><span>Price per feeder</span><input id="quotePrice" type="number" min="0.01" step="0.01" required></label>
+                <label class="form-field"><span>Quote date</span><input id="quoteDate" type="date"></label>
+                <button type="submit" class="main-button">Save quote</button>
+                <button type="button" class="secondary-button" id="cancelQuote" hidden>Cancel edit</button>
+            </form>
+            <p id="quoteStatus" role="status"></p>
+            <div class="fin-table-wrap">
+                <table class="fin-table">
+                    <thead><tr><th>Size</th><th>Supplier</th><th>Range (g)</th><th>Each</th><th>Per 100 g*</th><th>Date</th><th></th></tr></thead>
+                    <tbody id="quoteRows"></tbody>
+                </table>
+            </div>
+            <p class="empty-message">* Estimated using the midpoint of the supplier's weight range. Actual feeder weights vary.</p>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="data-helpers.js?v=8"></script>
+    <script src="backup-helpers.js?v=1"></script>
+    <script src="cloud-sync.js?v=23"></script>
+    <script src="plans.js?v=5"></script>
+    <script src="plan-access.js?v=1"></script>
+    <script src="auto-sync.js?v=10"></script>
+    <script src="account-gate.js?v=1"></script>
+    <script src="finance-helpers.js?v=11"></script>
+    <script src="supplier-comparison.js?v=1"></script>
+    <script src="supplier-comparison-page.js?v=1"></script>
+</body>
+</html>
