@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Snake Room - Enclosure Map</title>
+    <link rel="stylesheet" href="style.css?v=106">
+    <link rel="stylesheet" href="enclosure-map.css?v=3">
+</head>
+<body>
+    <main class="page-container">
+        <h1>Enclosure Map</h1>
+        <div class="button-row">
+            <a class="main-button" href="index.html">Home</a>
+            <a class="main-button" href="snakes.html">Collection</a>
+            <a class="main-button" href="breeding.html">Breeding</a>
+            <button class="secondary-button" id="printMap" type="button">Print map</button>
+        </div>
+        <section class="form-section enclosure-controls">
+            <h2>Rack layout</h2>
+            <datalist id="stageOptions">
+                <option value="Hatchlings"></option><option value="Juveniles"></option>
+                <option value="Subadults"></option><option value="Adults"></option>
+            </datalist>
+            <p>Set each rack's name, life-stage group, height and width. Default bins are numbered left to right, then top to bottom. Rack 41 with eight rows and one column uses 41-01 through 41-08. Custom labels can use any naming scheme.</p>
+            <p>Suggested groups use 11–19 for hatchlings, 21–29 for juveniles, 31–39 for subadults and 41–49 for adults. You can change any group.</p>
+            <details>
+                <summary>Add a range of racks</summary>
+                <form id="rangeForm" class="rack-range-form">
+                    <label class="form-field"><span>First rack</span><input id="rangeFirst" type="number" min="0" max="9999" value="11" required></label>
+                    <label class="form-field"><span>Last rack</span><input id="rangeLast" type="number" min="0" max="9999" value="19" required></label>
+                    <label class="form-field"><span>Group</span><input id="rangeStage" value="Hatchlings"></label>
+                    <label class="form-field"><span>Rows</span><input id="rangeRows" type="number" min="1" max="50" value="8" required></label>
+                    <label class="form-field"><span>Columns</span><input id="rangeColumns" type="number" min="1" max="20" value="1" required></label>
+                    <button type="submit" class="secondary-button">Add range to layout</button>
+                </form>
+            </details>
+            <form id="rackForm">
+                <div id="rackEditors"></div>
+                <div class="button-row">
+                    <button type="button" class="secondary-button" id="addRack">Add rack</button>
+                    <button type="submit" class="main-button">Save layout</button>
+                </div>
+            </form>
+            <p id="rackMessage" role="status"></p>
+        </section>
+        <section class="form-section">
+            <h2>Racks</h2>
+            <p>Select an empty bin to assign a snake. Blue bins show temporary sharing. End sharing to return both snakes to their recorded bins.</p>
+            <div id="rackMaps"></div>
+            <div id="unmappedShares"></div>
+            <div id="unmapped"></div>
+        </section>
+        <dialog id="assignDialog" class="enclosure-dialog">
+            <form id="assignForm">
+                <h2 id="assignTitle">Assign bin</h2>
+                <label class="form-field"><span>Snake</span><select id="assignSnake" required></select></label>
+                <div class="button-row">
+                    <button type="submit" class="main-button">Assign</button>
+                    <button type="button" class="secondary-button" id="cancelAssign">Cancel</button>
+                </div>
+                <p id="assignMessage" role="status"></p>
+            </form>
+        </dialog>
+        <dialog id="shareDialog" class="enclosure-dialog">
+            <form id="shareForm">
+                <h2 id="shareTitle">Share bin</h2>
+                <p>The visitor's usual bin stays recorded while sharing is active.</p>
+                <label class="form-field"><span>Second snake</span><select id="shareSnake" required></select></label>
+                <p id="shareMessage" role="status"></p>
+                <div class="button-row">
+                    <button type="submit" class="main-button">Start sharing</button>
+                    <button type="button" class="secondary-button" id="cancelShare">Cancel</button>
+                </div>
+            </form>
+        </dialog>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="data-helpers.js?v=8"></script>
+    <script src="backup-helpers.js?v=1"></script>
+    <script src="cloud-sync.js?v=24"></script>
+    <script src="plans.js?v=5"></script>
+    <script src="plan-access.js?v=1"></script>
+    <script src="auto-sync.js?v=11"></script>
+    <script src="account-gate.js?v=1"></script>
+    <script src="enclosure-helpers.js?v=3"></script>
+    <script src="enclosure-map.js?v=3"></script>
+</body>
+</html>

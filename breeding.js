@@ -178,6 +178,47 @@ function getPairings(pair) {
     return [];
 }
 
+function getBreedingLockRecords(kind, id) {
+    const record = (kind === "pair" ? breedingPairs : clutches).find(item => item.id === id);
+    return Array.isArray(record?.locks) ? record.locks : [];
+}
+
+function saveBreedingLockRecords(kind, id, locks) {
+    const collection = kind === "pair" ? breedingPairs : clutches;
+    const record = collection.find(item => item.id === id);
+    if (!record) return false;
+    record.locks = locks;
+    saveStorageArray(kind === "pair" ? "breedingPairs" : "clutches", collection);
+    renderBreedingPairs();
+    renderPairHistory();
+    renderClutches();
+    return true;
+}
+
+function getBreedingLockCard(kind, id) {
+    const locks = getBreedingLockRecords(kind, id);
+    const latest = locks.slice().sort((a, b) => String(b.start).localeCompare(String(a.start)))[0];
+    const summary = latest
+        ? locks.length + " recorded · Latest " + window.BreedingLocks.duration(latest.start, latest.end)
+            + (latest.end ? "" : " · ongoing")
+        : "No locks recorded";
+    return `<div class="lock-card-summary">
+        <span>${escapePairText(summary)}</span>
+        <button type="button" class="gene-action-button" data-lock-kind="${kind}"
+            data-lock-id="${encodeURIComponent(id)}">Record locks</button>
+    </div>`;
+}
+
+function getPairSharedBinLink(pair) {
+    const resident = window.SnakeData.getSnakeByReference(snakes, pair.femaleSnakeId || pair.femaleIndex);
+    const visitor = window.SnakeData.getSnakeByReference(snakes, pair.maleSnakeId || pair.maleIndex);
+    if (!resident?.id || !visitor?.id) return "";
+    return `<a class="gene-action-button" href="enclosure-map.html?resident=${encodeURIComponent(resident.id)}&amp;visitor=${encodeURIComponent(visitor.id)}">Manage shared bin</a>`;
+}
+
+window.getBreedingLockRecords = getBreedingLockRecords;
+window.saveBreedingLockRecords = saveBreedingLockRecords;
+
 // A pairing is either for sales or a step in a project toward a target morph.
 // The scorecard reads this field to decide whether a low sales figure is a
 // problem or simply the point.
@@ -1237,6 +1278,7 @@ function renderBreedingPairs() {
                         : ""}
                 </p>
                 <p>Pairings: ${getPairings(pair).length || "None recorded"}</p>
+                ${getBreedingLockCard("pair", pair.id)}
                 ${getPairReadinessLine(pair)}
                 ${getPairTimelineLine(pair)}
             </div>
@@ -1327,6 +1369,7 @@ function renderBreedingPairs() {
             ${getPairPurpose(pair) === "project" ? pairProjectFields(pair) : ""}
 
             <div class="card-buttons">
+                ${getPairSharedBinLink(pair)}
                 ${getTimelinePrintButton(pair, "pair")}
 
                 <button type="button" class="archive-button" onclick="openClosePairModal('${pair.id}')">
@@ -1372,6 +1415,7 @@ function renderPairHistory() {
                     <p>Status: Closed${pair.closedAt ? ` on ${pair.closedAt}` : ""}</p>
                     <p>Reason: ${pair.closedReason || "Not recorded"}</p>
                     <p>Pairings: ${getPairings(pair).length || "None recorded"}</p>
+                    ${getBreedingLockCard("pair", pair.id)}
 
                     ${retiredParentText ? `
                         <p class="pair-warning"><strong>Retired parent:</strong> ${retiredParentText}.</p>
@@ -1422,6 +1466,7 @@ function renderClutches() {
                 <h4>${clutch.id}</h4>
                 <p>${getSnakeLink(clutch.femaleSnakeId || clutch.femaleIndex)} x ${getSnakeLink(clutch.maleSnakeId || clutch.maleIndex)}</p>
                 <p>Pairings: ${Array.isArray(clutch.pairings) ? clutch.pairings.map(pairing => pairing.date).join(", ") : clutch.pairingDate || "Not recorded"}</p>
+                ${linkedPair ? getBreedingLockCard("pair", linkedPair.id) : getBreedingLockCard("clutch", clutch.id)}
                 <p>Ovulation: ${clutch.ovulationObserved ? "Observed" : "Not marked"}${clutch.ovulationDate ? ` on ${clutch.ovulationDate}` : ""}</p>
                 <p>Pre-lay shed: ${clutch.preLayShedDate || "Not recorded"}</p>
                 <p>Laid: ${clutch.laidDate || "Not recorded"} / Eggs: ${clutch.eggCount || 0}</p>

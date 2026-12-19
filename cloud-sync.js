@@ -31,6 +31,7 @@
         "financeExpos",
         "feederSettings",
         "feedingRuleSettings",
+        "enclosureLayout",
         "feederInventory",
         "buyers",
         "storefrontContact",

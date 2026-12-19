@@ -8,6 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Snake Room - Collection</title>
     <link rel="stylesheet" href="style.css?v=106">
+    <link rel="stylesheet" href="collection-batch.css?v=1">
 </head>
 
 <body>
@@ -36,6 +37,7 @@
 			<a href="scan-session.html?mode=edit" class="main-button">Scan to Edit</a>
             <a href="calendar.html" class="main-button">Calendar</a>
             <a href="bin-cards.html" class="main-button">Bin Cards</a>
+            <a href="enclosure-map.html" class="main-button">Enclosure Map</a>
             <a href="feeders.html" class="main-button">Feeders</a>
             <a href="feeding-rules.html" class="main-button">Feeding Rules</a>
             <a href="hatchling-record.html" class="main-button">Hatchling Record</a>
@@ -63,6 +65,8 @@
             </span>
 
             <span class="toolbar-spacer"></span>
+
+            <button type="button" class="secondary-button" id="printInventory">Print Inventory</button>
 
             <button onclick="window.location.href='weight-sheet.html'" class="main-button">
                 Weight Sheet
@@ -137,6 +141,7 @@
             <button onclick="updateSelectedFeederSizes()" class="secondary-button">
                 Update Feeders
             </button>
+            <button type="button" id="openBatch" class="secondary-button">Batch Edit</button>
 
             <button onclick="clearSelectedSnakes()" class="secondary-button">
                 Clear
@@ -148,6 +153,35 @@
         <div class="snake-table-wrapper" id="snakeTableWrapper"></div>
     </div>
 
+    <dialog id="batchDialog" class="batch-dialog">
+        <form id="batchForm">
+            <h2>Batch Edit</h2>
+            <p>Change bins individually or choose a status for all selected active snakes.</p>
+            <label class="form-field"><span>New status</span>
+                <select id="batchStatus">
+                    <option value="">Keep existing status</option>
+                    <option>Hatchling</option><option>Juvenile</option><option>Sub-Adult</option>
+                    <option>Adult</option><option>Breeder</option><option>Holdback</option>
+                    <option>Available</option><option>On Hold</option>
+                </select>
+            </label>
+            <h3>Bin numbers</h3>
+            <div id="batchBins"></div>
+            <p id="batchMessage" role="status"></p>
+            <div class="button-row">
+                <button type="submit" class="main-button">Save changes</button>
+                <button type="button" class="secondary-button" id="cancelBatch">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <section id="inventoryPrint">
+        <h1>Snake Inventory</h1><p id="inventoryPrintDate"></p>
+        <table>
+            <thead><tr><th>Bin</th><th>Name</th><th>Sex</th><th>Morph</th><th>Status</th></tr></thead>
+            <tbody id="inventoryPrintRows"></tbody>
+        </table>
+    </section>
     <div class="collection-notice" id="collectionNotice" role="status" aria-live="polite" hidden>
         <span id="collectionNoticeText"></span>
         <button type="button" id="collectionNoticeUndo" class="collection-notice-action">Undo</button>
@@ -158,8 +192,8 @@
 
     <script src="data-helpers.js?v=8"></script>
     <script src="backup-helpers.js?v=1"></script>
-    <script src="cloud-sync.js?v=23"></script>
-    <script src="auto-sync.js?v=10"></script>
+    <script src="cloud-sync.js?v=24"></script>
+    <script src="auto-sync.js?v=11"></script>
     <script src="account-gate.js?v=1"></script>
     <script src="geneCatalog.js?v=9"></script>
     <script src="alleleCatalog.js?v=2"></script>
@@ -175,7 +209,9 @@
     <script src="feeder-inventory.js?v=11"></script>
     <script src="feed-helpers.js?v=7"></script>
     <script src="feeding-rules.js?v=4"></script>
-    <script src="snakes.js?v=25"></script>
+    <script src="enclosure-helpers.js?v=2"></script>
+    <script src="snakes.js?v=27"></script>
+    <script src="collection-batch.js?v=1"></script>
     <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }</script>
     <script src="nav-scroll.js?v=2"></script>
 </body>

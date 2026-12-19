@@ -1,0 +1,27 @@
+.lock-card-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+}
+.lock-dialog {
+    width: min(90vw, 540px);
+    max-height: 85vh;
+    overflow: auto;
+    background: #10112b;
+    color: #ffe19a;
+    border: 1px solid #d9a900;
+    border-radius: 8px;
+}
+.lock-dialog::backdrop { background: #0009; }
+.lock-entry {
+    border-bottom: 1px solid #816a25;
+    padding: 10px 0;
+}
+.lock-entry-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}

@@ -1,0 +1,32 @@
+.batch-dialog {
+    background: #10112b;
+    color: #ffe19a;
+    border: 1px solid #d9a900;
+    border-radius: 8px;
+    width: min(90vw, 500px);
+    max-height: 85vh;
+    overflow: auto;
+}
+.batch-dialog::backdrop { background: #0009; }
+.batch-row {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) minmax(100px, 1fr);
+    gap: 10px;
+    align-items: center;
+    margin: 8px 0;
+}
+.card-select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+#inventoryPrint { display: none; }
+@media print {
+    body > :not(#inventoryPrint) { display: none !important; }
+    #inventoryPrint { display: block !important; color: black; background: white; }
+    #inventoryPrint * { color: black !important; }
+    #inventoryPrint table { width: 100%; border-collapse: collapse; font: 11pt Arial, sans-serif; }
+    #inventoryPrint th, #inventoryPrint td { border: 1px solid #666; padding: 6px; text-align: left; }
+    #inventoryPrint thead { display: table-header-group; }
+    #inventoryPrint tr { break-inside: avoid; }
+}

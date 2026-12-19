@@ -182,7 +182,7 @@ function updateBulkActionBar() {
 
     selectedCount.textContent = count === 1 ? "1 selected" : 
     `${count} selected`;
-    bulkActionBar.style.display = collectionView === "table" ? 
+    bulkActionBar.style.display = collectionView === "table" || count > 0 ?
     "flex" : "none";
 }
 
@@ -626,6 +626,11 @@ function renderSnakes() {
             </a>
 
             <div class="snake-info">
+                <label class="card-select">
+                    <input type="checkbox" ${selectedSnakeIndexes.has(snake.originalIndex) ? "checked" : ""}
+                        onchange="toggleSnakeSelection(${snake.originalIndex}, this.checked)">
+                    Select for batch edit
+                </label>
                 <div class="snake-header">
                     <h3 class="snake-name">${window.SnakeData.getSnakeLinkHtml(snake)}</h3>
                     <span class="${sexClass}">${photoCountBadge}${sexIcon}</span>
@@ -689,7 +694,6 @@ function renderSnakeTableHeader() {
         { label: "Feeder", sortKey: "feeder" },
         { label: "Status", sortKey: "status" },
         { label: "Breeding" },
-        { label: "QR" },
         { label: "Record" },
         { label: "" }
     ];
@@ -737,11 +741,6 @@ function renderSnakeTable(snakeList) {
                 <td>${snake.feederSize || ""}</td>
                 <td>${snake.status || ""}${getSaleBadgeHtml(snake)}${getDefectBadgeHtml(snake)}${healthBadgeHtml}</td>
                 <td>${getReadinessBadgeHtml(snake, true)}</td>
-                <td>
-                    <a href="${window.SnakeData.getSnakeQrImageUrl(snake, 220)}" target="_blank" rel="noopener">
-                        QR
-                    </a>
-                </td>
                 <td class="record-cell">
                     <a href="hatchling-record.html?id=${encodeURIComponent(snake.id || "")}"
                         target="_blank" rel="noopener">

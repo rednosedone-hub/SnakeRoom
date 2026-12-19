@@ -47,6 +47,7 @@
         "financeExpos",
         "feederSettings",
         "feedingRuleSettings",
+        "enclosureLayout",
         "feederInventory"
     ];
 
@@ -62,6 +63,7 @@
         financeExpos: "shows",
         feederSettings: "feeder settings",
         feedingRuleSettings: "feeding rules",
+        enclosureLayout: "rack layout",
         feederInventory: "feeder stock"
     };
 
