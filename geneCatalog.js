@@ -41,7 +41,7 @@ const geneCatalog = {
     "Lesser": { type: "codominant", superName: "Super Lesser" },
     "Butter": { type: "codominant", superName: "Super Butter" },
     "Bamboo": { type: "codominant", superName: "Super Bamboo" },
-    "Daddy Gene": { type: "codominant", superName: "Super Daddy Gene" },
+    "Het Daddy": { type: "codominant", superName: "Daddy" },
     "Honey": { type: "codominant", superName: "Super Honey" },
     "Mocha": { type: "codominant", superName: "Super Mocha" },
     "Mystic": { type: "codominant", superName: "Super Mystic" },
